@@ -681,7 +681,7 @@ function resizeRun(){
   rc.width=Math.round(RW*RDPR);rc.height=Math.round(RH*RDPR);rx.setTransform(RDPR,0,0,RDPR,0,0);
 }
 function layout(){LS=RH/360;LGY=RH*.72;LPX=RW*(RW>RH*1.4?.14:.17);LPPM=LS*16;}
-function speedAt(d){return Math.min(22.5,9+Math.floor(d/100)*1.5+(d>600?(d-600)/200:0));}
+function speedAt(d){return d<=700?9+Math.floor(d/100)*1.2:Math.min(24,17.4+(d-700)/110);}
 function mod(a,b){return((a%b)+b)%b;}
 function runLevel(){const p=(runnerStats.total_dates||0)+20*(runnerStats.total_majool||0);return 1+Math.floor(Math.sqrt(p/60));}
 function renderRunnerInfo(){
@@ -729,9 +729,9 @@ function spawn(){
     const d=R.nextM,lvl=Math.floor(d/100),sp=speedAt(d);
     let k,span=0;
     const lows=["stump","bucket","rock"];
-    const cluster=d>=600&&Math.random()<Math.min(.65,.3+(d-600)/3000);
+    const cluster=d>=700&&Math.random()<Math.min(.85,.5+(d-700)/2500);
     if(cluster)k=lows[Math.floor(Math.random()*3)];
-    else if(lvl>=1&&R.last!=="bird"&&Math.random()<Math.min(.36,.14+lvl*.03))k="bird";
+    else if(lvl>=1&&R.last!=="bird"&&Math.random()<(d>=700?Math.min(.5,.2+lvl*.03):Math.min(.36,.14+lvl*.03)))k="bird";
     else{
       const pool=["stump","bucket"];
       if(lvl>=1)pool.push("rock","wide");
@@ -740,6 +740,7 @@ function spawn(){
       if(lvl>=4)pool.push("cactus");
       if(lvl>=5)pool.push("triple");
       if(lvl>=6)pool.push("pit","triple","cactus");
+      if(d>=700)pool.push("scare","pit","cactus","triple","wide");
       k=pool[Math.floor(Math.random()*pool.length)];
       if(k===R.last&&Math.random()<.5)k=pool[Math.floor(Math.random()*pool.length)];
     }
@@ -761,11 +762,10 @@ function spawn(){
       const n=Math.random()<.55?3:2,gap2=n===3?1.8:2.3;
       for(let j=1;j<n;j++)R.objs.push({m:d+j*gap2,k:lows[Math.floor(Math.random()*3)]});
       span=(n-1)*gap2;
-      R.bannerT=n===3?"⚠ سه مانع پشت‌سرهم!":"⚠ دو مانع!";R.banner=1.2;
     }
     R.prevM=d+span;R.last=k;
     /* هر ۱۰۰ متر فاصله‌ها کمتر می‌شود (حداقل ۰٫۸۵ ثانیه تا همیشه جای پرش و فرود باشد) */
-    const gapS=Math.max(.8,1.75-lvl*.1)+Math.random()*Math.max(.2,.7-lvl*.04);
+    const gapS=d>=700?Math.max(.72,1.05-(d-700)/2000)+Math.random()*.22:Math.max(.8,1.75-lvl*.1)+Math.random()*Math.max(.2,.7-lvl*.04);
     R.nextM=d+span+gapS*Math.max(sp,R.base)*1.2;
   }
 }
@@ -1015,7 +1015,6 @@ function runDraw(dt,idle){
     }
     c.globalAlpha=1;
   }
-  if(R.banner>0&&R.running){R.banner-=dt;c.fillStyle="#fff";c.font="bold 15px Tahoma,sans-serif";c.textAlign="center";c.shadowColor="#000a";c.shadowBlur=5;c.fillText(R.bannerT,RW/2,RH*.3);c.shadowBlur=0;}
   /* نوشته‌ها */
   c.fillStyle="#fff";c.font="bold 13px Tahoma,sans-serif";
   c.shadowColor="#0008";c.shadowBlur=4;
@@ -1025,8 +1024,7 @@ function runDraw(dt,idle){
   c.fillText(fa(Math.floor(d))+" متر"+(st>0?" "+(st>5?"⭐×"+fa(st):"⭐".repeat(st)):""),10,22);
   c.fillStyle="#fff";
   if(R.hi>0){c.font="12px Tahoma,sans-serif";c.fillText("رکورد "+fa(R.hi),10,38);c.font="bold 13px Tahoma,sans-serif";}
-  c.textAlign="center";c.fillText(env.n,RW/2,22);
-  c.shadowBlur=0;
+    c.shadowBlur=0;
   if(R.boost>0){c.fillStyle="#e8c77d";c.fillRect(10,44,(RW-20)*R.boost/BOOST_SEC,4);}
   if(R.flash>0){c.fillStyle=R.flash>1?"#ff3b3b55":"#fff3";if(R.flash>1||Math.random()<.5)c.fillRect(0,0,RW,RH);R.flash=Math.max(0,R.flash-dt*4);}
 }
