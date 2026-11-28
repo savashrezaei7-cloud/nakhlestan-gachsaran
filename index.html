@@ -681,7 +681,9 @@ function resizeRun(){
   rc.width=Math.round(RW*RDPR);rc.height=Math.round(RH*RDPR);rx.setTransform(RDPR,0,0,RDPR,0,0);
 }
 function layout(){LS=RH/360;LGY=RH*.72;LPX=RW*(RW>RH*1.4?.14:.17);LPPM=LS*16;}
-function speedAt(d){return d<=700?9+Math.floor(d/100)*1.2:Math.min(24,17.4+(d-700)/110);}
+/* هر ۳۰۰ متر یک پله: ×۱ ×۲ ×۳ ×۴ ×۵ */
+function speedLv(d){return Math.min(5,Math.floor(d/300)+1);}
+function speedAt(d){return[9,12.5,16,20,24][speedLv(d)-1];}
 function mod(a,b){return((a%b)+b)%b;}
 function runLevel(){const p=(runnerStats.total_dates||0)+20*(runnerStats.total_majool||0);return 1+Math.floor(Math.sqrt(p/60));}
 function renderRunnerInfo(){
@@ -1021,7 +1023,7 @@ function runDraw(dt,idle){
   c.textAlign="right";c.fillText("🟤 "+fa(R.dates)+"   ⭐ "+fa(R.majool),RW-10,22);
   const st=Math.floor(d/500),cols=["#ffffff","#ffd54a","#ff9f43","#ff6b9d","#b388ff","#4de1ff"];
   c.fillStyle=cols[Math.min(st,cols.length-1)];c.textAlign="left";
-  c.fillText(fa(Math.floor(d))+" متر"+(st>0?" "+(st>5?"⭐×"+fa(st):"⭐".repeat(st)):""),10,22);
+  c.fillText(fa(Math.floor(d))+" متر  ×"+fa(speedLv(d))+(st>0?" "+(st>5?"⭐×"+fa(st):"⭐".repeat(st)):""),10,22);
   c.fillStyle="#fff";
   if(R.hi>0){c.font="12px Tahoma,sans-serif";c.fillText("رکورد "+fa(R.hi),10,38);c.font="bold 13px Tahoma,sans-serif";}
     c.shadowBlur=0;
