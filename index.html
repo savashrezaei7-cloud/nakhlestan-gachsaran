@@ -85,6 +85,17 @@ canvas{width:100%;height:100%;display:block}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0a140ecc;text-align:center;padding:14px;font-size:12px;line-height:1.9}
 .overlay h2{margin:0;font-size:18px;color:var(--gold)}
 .overlay .primary{padding:11px 26px;font-size:13px}
+.wk{display:flex;align-items:center;gap:12px;justify-content:center;padding:10px}
+.wk .glass{width:38px;height:56px;flex:none}
+.wk .flip{transform-origin:20px 30px;animation:flip 8s ease-in-out infinite}
+.wk .sandT{transform-origin:20px 8px;animation:sT 4s linear infinite}
+.wk .sandB{transform-origin:20px 54px;animation:sB 4s linear infinite}
+.wk .stream{animation:st 4s linear infinite}
+@keyframes flip{0%,47%{transform:rotate(0)}50%,97%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+@keyframes sT{0%{transform:scaleY(1)}100%{transform:scaleY(.1)}}
+@keyframes sB{0%{transform:scaleY(.15)}100%{transform:scaleY(1)}}
+@keyframes st{0%,92%{opacity:1}100%{opacity:0}}
+.wkt{text-align:center}.wk1{font-size:11px;color:var(--muted)}.wk2{font-size:19px;font-weight:900;color:var(--gold);margin:2px 0}.wk3{font-size:11px;color:#dfe8df}
 .hidden{display:none!important}
 .jumpbtn{position:absolute;left:10px;right:10px;bottom:8px;height:52px;border:0;border-radius:16px;background:linear-gradient(145deg,#f3d27a,#d9a93a);color:#2a2417;font-weight:900;font-size:17px;box-shadow:0 4px 0 #8f6a1c,0 6px 14px #0005;opacity:.92;font-family:inherit;touch-action:manipulation}
 .jumpbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f6a1c}
@@ -195,6 +206,7 @@ canvas{width:100%;height:100%;display:block}
 <section class="view" id="view-ranking">
   <div class="section-title">🏆 رتبه‌بندی بازیکنان</div>
   <div class="section-subtitle">امتیاز کاشت، برداشت، دویدن و مأموریت جمع می‌شود.</div>
+  <div class="info-card wk"><svg class="glass" viewBox="0 0 40 60" aria-hidden="true"><g class="flip"><path d="M7 4h26M7 56h26" stroke="#e8c77d" stroke-width="3" stroke-linecap="round"/><path d="M10 5c0 15 10 19 10 25s-10 10-10 25M30 5c0 15-10 19-10 25s10 10 10 25" fill="#ffffff14" stroke="#e8c77d" stroke-width="2"/><path class="sandT" d="M12 8h16c-1 8-8 12-8 15 0-3-7-7-8-15z" fill="#f0c25a"/><path class="sandB" d="M20 36c-6 6-8 12-8 18h16c0-6-2-12-8-18z" fill="#f0c25a"/><rect class="stream" x="19.4" y="22" width="1.2" height="30" fill="#f0c25a"/></g></svg><div class="wkt"><div class="wk1">مانده تا اعلام اولین برندهٔ نخلستان</div><div class="wk2" id="wlTime">...</div><div class="wk3" id="wlDate">...</div></div></div>
   <div id="winnersBox"></div>
   <div class="info-card" style="padding:6px 8px"><div id="leaderboard"><div class="empty">کمی صبر کن...</div></div></div>
   <button class="primary" id="refreshRanking" style="width:100%">↻ به‌روزرسانی رتبه‌بندی</button>
@@ -662,7 +674,7 @@ document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()
 
 /* ========= باغبان دونده (نمای از بغل، فقط پرش) ========= */
 const rc=$("runCanvas");let rx=rc.getContext("2d"),RW=0,RH=0,RDPR=1;
-const BOOST_SEC=6,JUMP_T=.72;
+const BOOST_SEC=6;let JUMP_T=.72;
 let LS=1,LGY=0,LPX=0,LPPM=1;
 const ENVS=[
   {n:"صبح نخلستان",sky:["#6fc3ea","#fbe9b7"],hill:"#7fb36a",hill2:"#5f9a58",gr:"#d9b46a",gr2:"#b98f4d",tree:"#2f8f46",sun:"#fff2a8",body:"sun"},
@@ -673,17 +685,19 @@ const ENVS=[
 ];
 /* اندازهٔ مانع‌ها (واحد S) */
 const DIM={rock:{w:32,h:22},cactus:{w:28,h:58},triple:{w:70,h:34},stump:{w:26,h:30},bucket:{w:26,h:34},scare:{w:28,h:54},wide:{w:46,h:32},pit:{w:52,h:0},bird:{w:34,h:18}};
-const R={running:false,over:true,token:"",dist:0,speed:9,dates:0,majool:0,jumpT:-1,buf:0,boost:0,objs:[],nextM:22,prevM:null,last:"",t0:0,flash:0,banner:0,bannerT:"",lvl:0,stars:0,hi:0,base:9,busySend:false};
+const R={running:false,over:true,token:"",dist:0,speed:12,dates:0,majool:0,jumpT:-1,buf:0,boost:0,objs:[],nextM:14,prevM:null,last:"",t0:0,flash:0,banner:0,bannerT:"",lvl:0,stars:0,hi:0,base:12,busySend:false};
 
 function resizeRun(){
   const w=rc.clientWidth,h=rc.clientHeight;if(!w||!h)return;
   RW=w;RH=h;RDPR=Math.min(window.devicePixelRatio||1,2);
   rc.width=Math.round(RW*RDPR);rc.height=Math.round(RH*RDPR);rx.setTransform(RDPR,0,0,RDPR,0,0);
 }
-function layout(){LS=RH/360;LGY=RH*.72;LPX=RW*(RW>RH*1.4?.14:.17);LPPM=LS*16;}
-/* هر ۳۰۰ متر یک پله: ×۱ ×۲ ×۳ ×۴ ×۵ */
-function speedLv(d){return Math.min(5,Math.floor(d/300)+1);}
-function speedAt(d){return[9,12.5,16,20,24][speedLv(d)-1];}
+function layout(){LS=RH/360;LGY=RH*.72;LPX=RW*(RW>RH*1.4?.14:.17);LPPM=LS*16*Math.max(.45,Math.min(1,Math.pow(27/Math.max(27,R.base),.7)));}
+/* هر ۳۰۰ متر یک پله سرعت؛ بعد از پلهٔ پنجم هم بدون سقف بالا می‌رود */
+function hardF(){return(Number(state.score)||0)>=10000;}
+function speedLv(d){return Math.floor(d/300)+1;}
+function speedAt(d){const l=speedLv(d),v=l<=5?[12,15.5,19,23,27][l-1]:27+3.5*(l-5);return v*(hardF()?1.08:1);}
+function jumpTFor(v){return v<=27?.72:Math.max(.4,.72*Math.pow(27/v,.4));}
 function mod(a,b){return((a%b)+b)%b;}
 function runLevel(){const p=(runnerStats.total_dates||0)+20*(runnerStats.total_majool||0);return 1+Math.floor(Math.sqrt(p/60));}
 function renderRunnerInfo(){
@@ -720,7 +734,7 @@ async function startRun(){
     const res=await api("/api/run/start");
     R.token=res.token;
   }catch(e){toast(e.message);$("runStart").disabled=false;return;}
-  Object.assign(R,{running:true,over:false,dist:0,speed:9,dates:0,majool:0,jumpT:-1,buf:0,boost:0,objs:[],nextM:22,prevM:null,last:"",t0:performance.now(),flash:0,base:9,banner:0,bannerT:"",lvl:0,stars:0});
+  Object.assign(R,{running:true,over:false,dist:0,speed:12,dates:0,majool:0,jumpT:-1,buf:0,boost:0,objs:[],nextM:14,prevM:null,last:"",t0:performance.now(),flash:0,base:12,banner:0,bannerT:"",lvl:0,stars:0});
   $("runOverlay").classList.add("hidden");
 }
 
@@ -731,9 +745,9 @@ function spawn(){
     const d=R.nextM,lvl=Math.floor(d/100),sp=speedAt(d);
     let k,span=0;
     const lows=["stump","bucket","rock"];
-    const cluster=d>=700&&Math.random()<Math.min(.85,.5+(d-700)/2500);
+    const cluster=d>=300&&Math.random()<Math.min(.9,.35+(d-300)/2200+(hardF()?.08:0));
     if(cluster)k=lows[Math.floor(Math.random()*3)];
-    else if(lvl>=1&&R.last!=="bird"&&Math.random()<(d>=700?Math.min(.5,.2+lvl*.03):Math.min(.36,.14+lvl*.03)))k="bird";
+    else if(lvl>=1&&R.last!=="bird"&&Math.random()<(d>=300?Math.min(.55,.2+lvl*.025)+(hardF()?.08:0):Math.min(.36,.14+lvl*.03)))k="bird";
     else{
       const pool=["stump","bucket"];
       if(lvl>=1)pool.push("rock","wide");
@@ -742,7 +756,7 @@ function spawn(){
       if(lvl>=4)pool.push("cactus");
       if(lvl>=5)pool.push("triple");
       if(lvl>=6)pool.push("pit","triple","cactus");
-      if(d>=700)pool.push("scare","pit","cactus","triple","wide");
+      if(d>=300)pool.push("scare","pit","cactus","triple","wide");
       k=pool[Math.floor(Math.random()*pool.length)];
       if(k===R.last&&Math.random()<.5)k=pool[Math.floor(Math.random()*pool.length)];
     }
@@ -766,9 +780,14 @@ function spawn(){
       span=(n-1)*gap2;
     }
     R.prevM=d+span;R.last=k;
+    /* پرنده درست بعد از فرود: باید روی زمین بمانی و دوباره زود نپری */
+    if(d>=300&&k!=="bird"&&k!=="pit"&&Math.random()<Math.min(.5,.12+d/5000)+(hardF()?.1:0)){
+      const vv=speedAt(d),bm=d+span+.81*vv*jumpTFor(vv)+2.5;
+      R.objs.push({m:bm,k:"bird"});R.prevM=bm;R.last="bird";
+    }
     /* هر ۱۰۰ متر فاصله‌ها کمتر می‌شود (حداقل ۰٫۸۵ ثانیه تا همیشه جای پرش و فرود باشد) */
-    const gapS=d>=700?Math.max(.72,1.05-(d-700)/2000)+Math.random()*.22:Math.max(.8,1.75-lvl*.1)+Math.random()*Math.max(.2,.7-lvl*.04);
-    R.nextM=d+span+gapS*Math.max(sp,R.base)*1.2;
+    const gapS=d>=300?Math.max(.78,1.2-(d-300)/1500)+Math.random()*.18:1.3+Math.random()*.4;
+    R.nextM=R.prevM+gapS*Math.max(sp,R.base)*1.2;
   }
 }
 
@@ -776,6 +795,7 @@ function runFrame(dt){
   const now=performance.now();
   R.base+=(speedAt(R.dist)-R.base)*Math.min(1,dt*1.5);
   R.speed=R.base*(R.boost>0?1.2:1);
+  if(R.jumpT<0)JUMP_T=jumpTFor(R.speed);
   if(R.boost>0)R.boost-=dt;
   R.dist+=R.speed*dt;
   R.stars=Math.floor(R.dist/500);
@@ -1023,7 +1043,7 @@ function runDraw(dt,idle){
   c.textAlign="right";c.fillText("🟤 "+fa(R.dates)+"   ⭐ "+fa(R.majool),RW-10,22);
   const st=Math.floor(d/500),cols=["#ffffff","#ffd54a","#ff9f43","#ff6b9d","#b388ff","#4de1ff"];
   c.fillStyle=cols[Math.min(st,cols.length-1)];c.textAlign="left";
-  c.fillText(fa(Math.floor(d))+" متر  ×"+fa(speedLv(d))+(st>0?" "+(st>5?"⭐×"+fa(st):"⭐".repeat(st)):""),10,22);
+  c.fillText(fa(Math.floor(d))+" متر"+(st>0?" "+(st>5?"⭐×"+fa(st):"⭐".repeat(st)):""),10,22);
   c.fillStyle="#fff";
   if(R.hi>0){c.font="12px Tahoma,sans-serif";c.fillText("رکورد "+fa(R.hi),10,38);c.font="bold 13px Tahoma,sans-serif";}
     c.shadowBlur=0;
@@ -1131,6 +1151,19 @@ async function loadLeaderboard(){
   }catch(e){box.innerHTML='<div class="empty">فعلاً دریافت رتبه‌بندی ممکن نیست.</div>';}
   finally{lbLoading=false;}
 }
+/* زمان باقی‌مانده تا پایان هفته (شنبه ۰۰:۰۰ به وقت ایران، ثابت +۳:۳۰) */
+function weekInfo(){
+  const OFF=12600000,t=Date.now()+OFF,dayMs=86400000;
+  const dow=new Date(t).getUTCDay(),sinceSat=(dow+1)%7;
+  const end=Math.floor(t/dayMs)*dayMs+(7-sinceSat)*dayMs;
+  let m=Math.max(0,Math.floor((end-t)/60000));
+  const d=Math.floor(m/1440);m-=d*1440;const h=Math.floor(m/60);m-=h*60;
+  let date="";
+  try{date=new Date(end-OFF).toLocaleDateString("fa-IR",{timeZone:"Asia/Tehran",weekday:"long",year:"numeric",month:"long",day:"numeric"});}catch{}
+  return{time:(d?fa(d)+" روز و ":"")+fa(h)+" ساعت"+(d?"":" و "+fa(m)+" دقیقه"),date:date+" ساعت ۰۰:۰۰"};
+}
+function tickWeek(){const i=weekInfo(),a=$("wlTime"),b=$("wlDate");if(a)a.textContent=i.time;if(b)b.textContent=i.date;}
+tickWeek();setInterval(tickWeek,30000);
 $("refreshRanking").addEventListener("click",loadLeaderboard);
 
 /* ========= پنل مدیریت ========= */
