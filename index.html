@@ -206,13 +206,13 @@ canvas{width:100%;height:100%;display:block}
 </section>
 
 <section class="view" id="view-missions">
-  <div class="section-title" id="missTitle">🔓 مأموریت باز شدن بازی</div>
+  <div class="section-title" id="missTitle">🎯 مأموریت روزانه</div>
   <div class="section-subtitle" id="missSub">...</div>
   <div class="info-card" id="missCard">
-    <h3>📤 لینک بازی را برای ۵ نفر بفرست</h3>
-    <p>لینک اختصاصی‌ات را با دکمه‌های زیر از تلگرام، واتساپ، روبیکا، بله یا هر پیام‌رسان دیگری بفرست. با هر بار ارسال، یک ارسال حساب می‌شود (بین دو ارسال چند ثانیه فاصله لازم است). با ۵ ارسال، بازی باز می‌شود.</p>
+    <h3>📤 لینک بازی را برای ۵ نفر بفرست — ۳۰۰ امتیاز</h3>
+    <p>لینک اختصاصی‌ات را با دکمه‌های زیر از طریق تلگرام، واتساپ، روبیکا، بله یا هر پیام‌رسان دیگری برای مخاطبانت بفرست. برای باز شدن قفل بازی باید این مأموریت را ۵ بار کامل کنی. لازم نیست مخاطبان وارد بازی شوند یا ثبت‌نام کنند. بین هر بار اشتراک‌گذاری چند ثانیه فاصله لازم است. پس از ۵ بار، قفل بازی برای همیشه باز می‌شود و جایزه مأموریت نیز آماده دریافت خواهد بود. شمارش بر اساس زدن دکمه اشتراک‌گذاری انجام می‌شود؛ زیرا پیام‌رسان‌ها تأیید ارسال واقعی پیام را به بازی اعلام نمی‌کنند.</p>
     <div class="bar"><i id="refBar"></i></div>
-    <div class="row" style="margin-top:8px"><span id="refCount">۰ از ۵ نفر</span><span class="muted" id="refState"></span></div>
+    <div class="row" style="margin-top:8px"><span id="refCount">۰ از ۵ اشتراک‌گذاری</span><span class="muted" id="refState"></span></div>
     <div class="linkbox" id="refLink">...</div>
     <div class="share-grid">
       <button class="primary tgb" id="shTg" type="button">✈️ تلگرام</button>
@@ -220,7 +220,12 @@ canvas{width:100%;height:100%;display:block}
       <button class="primary ghost" id="shOther" type="button">📤 روبیکا، بله و سایر برنامه‌ها</button>
       <button class="primary ghost" id="refCopy" type="button">📋 کپی لینک</button>
     </div>
-    <div class="btn-row"><button class="primary ghost" id="refRefresh" type="button">↻ بررسی دعوت‌ها</button></div>
+    <div class="btn-row"><button class="primary" id="refClaim" type="button" disabled>🎁 دریافت ۳۰۰ امتیاز</button><button class="primary ghost" id="refRefresh" type="button">↻ به‌روزرسانی</button></div>
+  </div>
+  <div class="info-card" id="bonusCard">
+    <h3>🎁 هدیهٔ روزانه — ۲۰۰ سکه</h3>
+    <p id="bonusText">...</p>
+    <div class="btn-row"><button class="primary" id="bonusBtn" type="button" disabled>🎁 دریافت هدیه</button></div>
   </div>
 </section>
 
@@ -385,8 +390,9 @@ async function login(){
     if(res.runner)runnerStats=res.runner;
     if(res.ref)refInfo=res.ref;
     renderRunnerInfo();renderRef();
-    if(state.locked){openTab("missions");toast("🔒 برای باز شدن بازی، مأموریت را انجام بده");}
-    else toast(res.bonus?"🎁 "+fa(res.bonus)+" سکه هدیهٔ روزانه":"به نخلستان ماهان خوش آمدی");
+    const bonusMsg=res.bonus?"🎁 "+fa(res.bonus)+" سکه هدیهٔ روزانه گرفتی! ":"";
+    if(state.locked){openTab("missions");toast(bonusMsg+"🔒 برای باز شدن بازی، مأموریت را انجام بده");}
+    else toast(bonusMsg||"به نخلستان ماهان خوش آمدی");
   }catch(e){
     serverReady=false;connecting=false;lastError=e.message;ui();toast(e.message);
   }
@@ -394,20 +400,14 @@ async function login(){
 
 /* ========= سطح، عنوان انگلیسی و جام افتخار ========= */
 const RANKS=[
-  {from:1,name:"ROOKIE",c:["#b08a5a","#6b4a2a"],col:"#c9a273"},
-  {from:5,name:"SPROUT",c:["#c9824a","#8a4f22"],col:"#e0a066"},
-  {from:15,name:"PLANTER",c:["#d9a066","#a0652d"],col:"#e8b27a"},
-  {from:30,name:"GARDENER",c:["#e3e8f0","#9aa5b5"],col:"#dfe6f0"},
-  {from:50,name:"GROWER",c:["#f0f4fa","#a9b4c6"],col:"#eef3fa"},
-  {from:75,name:"HARVESTER",c:["#ffd75e","#d19a1c"],col:"#ffd75e"},
-  {from:100,name:"MASTER",c:["#ffe27a","#e0a41f"],col:"#ffe27a"},
-  {from:150,name:"EXPERT",c:["#ffe98f","#e8aa1e"],col:"#ffe98f"},
-  {from:200,name:"CHAMPION",c:["#eaf6ff","#9fc4e6"],col:"#cfe9ff"},
-  {from:260,name:"GRANDMASTER",c:["#bff3ff","#5fd0f5"],col:"#8fe8ff"},
-  {from:330,name:"LEGEND",c:["#d9c8ff","#8a63f0"],col:"#c4aaff"},
-  {from:400,name:"MYTHIC",c:["#ffb3b3","#e0405a"],col:"#ff8aa0"},
-  {from:460,name:"TITAN",c:["#ffd6f2","#b05cff"],col:"#ff9be8"},
-  {from:500,name:"EMPEROR",c:["#fff3b0","#ffb400"],col:"#ffd24a"}
+  {from:1,name:"SEED SOWER",c:["#b08a5a","#6b4a2a"],col:"#c9a273"},
+  {from:11,name:"SPROUT",c:["#c9824a","#8a4f22"],col:"#e0a066"},
+  {from:31,name:"GROWER",c:["#d9a066","#a0652d"],col:"#e8b27a"},
+  {from:61,name:"PALM KEEPER",c:["#e3e8f0","#9aa5b5"],col:"#dfe6f0"},
+  {from:101,name:"GROWTH MASTER",c:["#ffd75e","#d19a1c"],col:"#ffd75e"},
+  {from:201,name:"ORCHARD RULER",c:["#bff3ff","#5fd0f5"],col:"#8fe8ff"},
+  {from:301,name:"PALM LORD",c:["#d9c8ff","#8a63f0"],col:"#c4aaff"},
+  {from:501,name:"EMPEROR",c:["#fff3b0","#ffb400"],col:"#ffd24a"}
 ];
 function rankIndex(level){
   const lv=Math.max(1,Math.floor(Number(level)||1));let idx=0;
@@ -424,12 +424,12 @@ function tierName(level){
 function trophySVG(t){
   const R=RANKS[t],g="tg"+t,a=R.c[0],b=R.c[1];
   let s='<svg viewBox="0 0 64 64" width="'+(46+t*1.3)+'" height="'+(46+t*1.3)+'" aria-hidden="true"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs>';
-  if(t>=13)s+='<circle class="tglow" cx="32" cy="30" r="29" fill="#ffd24a"/>';
-  else if(t>=9)s+='<circle class="tglow" cx="32" cy="30" r="26" fill="'+a+'"/>';
-  if(t>=10)s+='<path d="M15 22c-9-2-12-10-12-14 6 0 11 3 15 8zM49 22c9-2 12-10 12-14-6 0-11 3-15 8z" fill="url(#'+g+')" stroke="'+b+'" stroke-width="1"/><path d="M13 20c-5-2-8-6-8-9M51 20c5-2 8-6 8-9" stroke="#fff8" stroke-width="1" fill="none"/>';
-  if(t>=11)s+='<g class="tflame"><path d="M26 12c-3-5 2-7 1-12 5 3 6 7 5 10 2-1 3-3 3-5 3 4 2 9-2 11z" fill="#ff7a2a"/><path d="M29 11c-1-3 1-4 1-6 3 2 3 4 2 6z" fill="#ffd24a"/></g>';
-  if(t>=12)s+='<path d="M8 40a24 24 0 0 1 48 0" fill="none" stroke="#ff6b6b" stroke-width="2"/><path d="M11 40a21 21 0 0 1 42 0" fill="none" stroke="#ffd54a" stroke-width="2"/><path d="M14 40a18 18 0 0 1 36 0" fill="none" stroke="#6bdc7a" stroke-width="2"/><path d="M17 40a15 15 0 0 1 30 0" fill="none" stroke="#4da3ff" stroke-width="2"/>';
-  if(t>=7)s+='<path d="M12 22c-4 8-2 18 6 24M52 22c4 8 2 18-6 24" fill="none" stroke="#5fbf5a" stroke-width="2.4" stroke-linecap="round"/><g fill="#6fd16a"><ellipse cx="11" cy="28" rx="2.6" ry="1.4" transform="rotate(-50 11 28)"/><ellipse cx="11" cy="36" rx="2.6" ry="1.4" transform="rotate(-20 11 36)"/><ellipse cx="14" cy="43" rx="2.6" ry="1.4" transform="rotate(10 14 43)"/><ellipse cx="53" cy="28" rx="2.6" ry="1.4" transform="rotate(50 53 28)"/><ellipse cx="53" cy="36" rx="2.6" ry="1.4" transform="rotate(20 53 36)"/><ellipse cx="50" cy="43" rx="2.6" ry="1.4" transform="rotate(-10 50 43)"/></g>';
+  if(t>=7)s+='<circle class="tglow" cx="32" cy="30" r="29" fill="#ffd24a"/>';
+  else if(t>=5)s+='<circle class="tglow" cx="32" cy="30" r="26" fill="'+a+'"/>';
+  if(t>=6)s+='<path d="M15 22c-9-2-12-10-12-14 6 0 11 3 15 8zM49 22c9-2 12-10 12-14-6 0-11 3-15 8z" fill="url(#'+g+')" stroke="'+b+'" stroke-width="1"/><path d="M13 20c-5-2-8-6-8-9M51 20c5-2 8-6 8-9" stroke="#fff8" stroke-width="1" fill="none"/>';
+  if(t>=6)s+='<g class="tflame"><path d="M26 12c-3-5 2-7 1-12 5 3 6 7 5 10 2-1 3-3 3-5 3 4 2 9-2 11z" fill="#ff7a2a"/><path d="M29 11c-1-3 1-4 1-6 3 2 3 4 2 6z" fill="#ffd24a"/></g>';
+  if(t>=7)s+='<path d="M8 40a24 24 0 0 1 48 0" fill="none" stroke="#ff6b6b" stroke-width="2"/><path d="M11 40a21 21 0 0 1 42 0" fill="none" stroke="#ffd54a" stroke-width="2"/><path d="M14 40a18 18 0 0 1 36 0" fill="none" stroke="#6bdc7a" stroke-width="2"/><path d="M17 40a15 15 0 0 1 30 0" fill="none" stroke="#4da3ff" stroke-width="2"/>';
+  if(t>=4)s+='<path d="M12 22c-4 8-2 18 6 24M52 22c4 8 2 18-6 24" fill="none" stroke="#5fbf5a" stroke-width="2.4" stroke-linecap="round"/><g fill="#6fd16a"><ellipse cx="11" cy="28" rx="2.6" ry="1.4" transform="rotate(-50 11 28)"/><ellipse cx="11" cy="36" rx="2.6" ry="1.4" transform="rotate(-20 11 36)"/><ellipse cx="14" cy="43" rx="2.6" ry="1.4" transform="rotate(10 14 43)"/><ellipse cx="53" cy="28" rx="2.6" ry="1.4" transform="rotate(50 53 28)"/><ellipse cx="53" cy="36" rx="2.6" ry="1.4" transform="rotate(20 53 36)"/><ellipse cx="50" cy="43" rx="2.6" ry="1.4" transform="rotate(-10 50 43)"/></g>';
   s+='<path d="M17 16c-8 0-9 11 0 15M47 16c8 0 9 11 0 15" fill="none" stroke="url(#'+g+')" stroke-width="3.4" stroke-linecap="round"/>';
   s+='<path d="M16 10h32c0 17-4 29-16 31C20 39 16 27 16 10z" fill="url(#'+g+')" stroke="'+b+'" stroke-width="1.2"/>';
   s+='<path d="M20 13c0 12 3 21 9 25" fill="none" stroke="#fff9" stroke-width="2" stroke-linecap="round"/>';
@@ -437,7 +437,7 @@ function trophySVG(t){
   if(t>=1)s+='<rect x="23" y="52.5" width="18" height="2" rx="1" fill="#0004"/>';
   if(t>=4)s+='<path d="M32 17l2.6 5.4 5.9.8-4.3 4.1 1 5.9L32 30.5l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z" fill="#fff" stroke="'+b+'" stroke-width=".8"/>';
   if(t>=6)s+='<circle cx="25" cy="53.5" r="1.8" fill="#e8344a"/><circle cx="32" cy="53.5" r="1.8" fill="#3aa0ff"/><circle cx="39" cy="53.5" r="1.8" fill="#35d17a"/>';
-  if(t>=13)s+='<path d="M19 6l5 4 8-7 8 7 5-4-2 11H21z" fill="#ffd24a" stroke="#b47d00" stroke-width="1.2"/><circle cx="32" cy="7" r="2" fill="#e8344a"/><circle cx="23" cy="12" r="1.5" fill="#3aa0ff"/><circle cx="41" cy="12" r="1.5" fill="#35d17a"/>';
+  if(t>=7)s+='<path d="M19 6l5 4 8-7 8 7 5-4-2 11H21z" fill="#ffd24a" stroke="#b47d00" stroke-width="1.2"/><circle cx="32" cy="7" r="2" fill="#e8344a"/><circle cx="23" cy="12" r="1.5" fill="#3aa0ff"/><circle cx="41" cy="12" r="1.5" fill="#35d17a"/>';
   return s+'</svg>';
 }
 let trophyShown=-1;
@@ -717,7 +717,7 @@ function ui(){
   $("buildInfo").textContent=(connecting||booting)?"در حال اتصال...":!serverReady?"اتصال برقرار نیست":tierName(state.level)+(isAdmin?" · ادمین ✓":"");
   $("sceneLabel").textContent=titles[getSceneStage()]||titles.land;
   if(typeof R!=="undefined"&&!R.running&&!R.busySend)$("runStart").disabled=!serverReady||!!state.locked;
-  renderRef();
+  renderRef();renderBonus();
 }
 
 function runTimer(task){
@@ -1154,7 +1154,7 @@ window.addEventListener("keydown",e=>{
 });
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&R.running)endRun();});
 
-/* ========= مأموریت باز شدن بازی: دعوت واقعی ========= */
+/* ========= مأموریت روزانه (ارسال لینک برای ۵ نفر) و هدیهٔ روزانه ========= */
 function shareText(){return "بیا نخلستان ماهان گچساران را بازی کنیم! 🌴\nاز خاک گچساران تا سفره جهان 🌍";}
 function openExternal(url){
   if(tg&&/^https:\/\/t\.me\//.test(url)&&tg.openTelegramLink)tg.openTelegramLink(url);
@@ -1162,19 +1162,25 @@ function openExternal(url){
   else window.open(url,"_blank","noopener");
 }
 function renderRef(){
-  const need=refInfo.need||5,c=Math.min(refInfo.count||0,need);
-  const locked=!!state.locked;
+  const need=refInfo.need||5,c=Math.min(refInfo.count||0,need),locked=!!state.locked;
   $("refBar").style.width=(c/need*100)+"%";
-  $("refCount").textContent=fa(c)+" از "+fa(need)+" ارسال ثبت شد";
-  $("refState").textContent=locked?"🔒 قفل":"✓ بازی باز است";
+  $("refCount").textContent=fa(c)+" از "+fa(need)+" اشتراک‌گذاری امروز";
+  $("refState").textContent=refInfo.claimed?"✓ جایزهٔ امروز گرفته شد":c>=need?"آمادهٔ دریافت":locked?"🔒 قفل":"";
   $("refLink").textContent=refInfo.link||"لینک دعوت هنوز تنظیم نشده است (BOT_USERNAME)";
-  $("missTitle").textContent=locked?"🔓 مأموریت باز شدن بازی":"✅ مأموریت انجام شد";
+  $("missTitle").textContent=locked?"🔓 مأموریت باز شدن بازی":"🎯 مأموریت روزانه";
   $("missSub").textContent=locked
     ?"تا وقتی این مأموریت کامل نشود نمی‌توانی وارد نخلستان و باغبان دونده شوی."
-    :"بازی برایت باز است. می‌توانی دوستانت را باز هم دعوت کنی.";
+    :"لینک بازی را ۵ بار با مخاطبانت به اشتراک بگذار؛ برای باز شدن قفل، ورود مخاطبان الزامی نیست.";
   $("missCard").classList.toggle("lockbox",locked);
-  const off=!refInfo.link;
-  ["shTg","shWa","shOther","refCopy"].forEach(id=>{$(id).disabled=off;});
+  ["shTg","shWa","shOther","refCopy"].forEach(id=>{$(id).disabled=!refInfo.link;});
+  $("refClaim").disabled=!serverReady||!!refInfo.claimed||c<need;
+}
+function renderBonus(){
+  const next=(Number(state.last_bonus_at)||0)+86400,now=Math.floor(Date.now()/1000),left=next-now,ready=left<=0;
+  $("bonusText").textContent=ready
+    ?"هدیهٔ امروزت آماده است؛ دکمهٔ زیر را بزن."
+    :"هدیهٔ بعدی تا "+fa(Math.floor(left/3600))+" ساعت و "+fa(Math.floor(left%3600/60))+" دقیقهٔ دیگر آماده می‌شود.";
+  $("bonusBtn").disabled=!serverReady||!ready;
 }
 let refBusy=false;
 async function refreshRef(manual){
@@ -1184,20 +1190,35 @@ async function refreshRef(manual){
     const r=await api("/api/mission/status",{},true);
     refInfo=r.ref;
     if(r.state)applyServerState(r.state);else renderRef();
-    if(manual===true)toast(state.locked?"هنوز "+fa(Math.max(0,refInfo.need-refInfo.count))+" نفر دیگر لازم است":"🔓 بازی باز است");
+    if(manual===true)toast(refInfo.claimed?"جایزهٔ امروز گرفته شده":"اشتراک‌گذاری "+fa(refInfo.count)+" از "+fa(refInfo.need));
   }catch(e){if(manual===true)toast(e.message);}
   finally{refBusy=false;}
 }
-$("refRefresh").addEventListener("click",()=>refreshRef(true));
 async function countShare(){
-  if(!state.locked)return;
   try{
     const r=await api("/api/mission/share");
     refInfo=r.ref;
     if(r.state)applyServerState(r.state);else renderRef();
-    if(state.locked)toast("✅ ارسال "+fa(refInfo.count)+" از "+fa(refInfo.need)+" ثبت شد");
+    if(refInfo.count>=refInfo.need)toast("✅ ۵ اشتراک‌گذاری کامل شد؛ قفل بازی باز شد و جایزه را دریافت کن");
+    else toast("✅ اشتراک‌گذاری "+fa(refInfo.count)+" از "+fa(refInfo.need)+" ثبت شد");
   }catch(e){toast(e.message);}
 }
+$("refRefresh").addEventListener("click",()=>refreshRef(true));
+$("refClaim").addEventListener("click",async()=>{
+  $("refClaim").disabled=true;
+  try{
+    const r=await api("/api/mission/claim");
+    refInfo=r.ref;applyServerState(r.state);renderRef();toast("🎁 "+fa(refInfo.reward)+" امتیاز گرفتی!");
+  }catch(e){toast(e.message);renderRef();}
+});
+$("bonusBtn").addEventListener("click",async()=>{
+  $("bonusBtn").disabled=true;
+  try{
+    const r=await api("/api/bonus/claim");
+    applyServerState(r.state);toast("🎁 "+fa(r.bonus)+" سکه هدیهٔ روزانه گرفتی!");
+  }catch(e){toast(e.message);}
+  renderBonus();
+});
 $("shTg").addEventListener("click",()=>{
   openExternal("https://t.me/share/url?url="+encodeURIComponent(refInfo.link)+"&text="+encodeURIComponent(shareText()));
   countShare();
@@ -1218,7 +1239,7 @@ $("refCopy").addEventListener("click",async()=>{
   catch{toast("لینک را نگه دار و کپی کن");}
 });
 setInterval(()=>{
-  if(state.locked&&!document.hidden&&$("view-missions").classList.contains("active"))refreshRef();
+  if(!document.hidden&&$("view-missions").classList.contains("active")){renderBonus();if(state.locked)refreshRef();}
 },12000);
 
 /* ========= رتبه‌بندی هفتگی و کلی مستقل ========= */
