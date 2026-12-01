@@ -18,6 +18,15 @@ header{padding:10px 13px 9px;background:#14251bf7;position:sticky;top:0;z-index:
 .titlebox{margin:0 auto;max-width:360px;text-align:center;padding:8px 12px;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(145deg,#2c4a33,#1a2f21);box-shadow:0 0 0 3px #e8c77d33,0 6px 18px #0004}
 .brand{font-weight:900;font-size:16px;color:var(--gold)}
 .tag{font-size:10px;color:var(--muted)}
+.titlecard{display:flex;align-items:center;gap:12px;margin-top:9px;padding:7px 12px;border-radius:14px;border:2px solid var(--tcol,#e8c77d);background:linear-gradient(145deg,#ffffff0f,#00000030);box-shadow:0 0 14px color-mix(in srgb,var(--tcol,#e8c77d) 35%,transparent);direction:ltr}
+.titlecard #trophy{flex:none;display:grid;place-items:center;width:64px;height:64px}
+.titlecard .tc{min-width:0}
+.titlecard .tc1{font-weight:900;font-size:19px;letter-spacing:2px;color:var(--tcol,#e8c77d);text-shadow:0 1px 6px #0007;font-family:Georgia,'Times New Roman',serif}
+.titlecard .tc2{font-size:11px;letter-spacing:3px;color:#dfe8df;margin-top:1px}
+.tglow{animation:tglow 2.4s ease-in-out infinite}
+@keyframes tglow{0%,100%{opacity:.35}50%{opacity:.9}}
+.tflame{animation:tflame .7s ease-in-out infinite alternate;transform-origin:32px 12px}
+@keyframes tflame{from{transform:scaleY(.85)}to{transform:scaleY(1.12)}}
 .rank-switch{display:flex;gap:6px;margin-bottom:8px}
 .rank-switch button{flex:1;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:#ffffff0a;color:var(--muted);font-size:11px;font-weight:700}
 .rank-switch button.active{color:var(--gold);border-color:#e8c77d80;background:linear-gradient(145deg,#40583b,#263d2b)}
@@ -31,6 +40,7 @@ header{padding:10px 13px 9px;background:#14251bf7;position:sticky;top:0;z-index:
 .tab{min-width:0;border:1px solid var(--line);border-radius:12px;background:#ffffff08;color:#c7d1c7;padding:7px 2px 6px;font-size:10px;font-weight:700;line-height:1.6}
 .tab .sticker{display:block;font-size:18px}
 .tab.active{color:var(--gold);border-color:#e8c77d80;background:linear-gradient(145deg,#40583b,#263d2b)}
+.tab.locked{opacity:.55}
 main{padding:10px 11px calc(25px + env(safe-area-inset-bottom,0px))}
 .view{display:none}.view.active{display:block}
 .farmhead{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 8px}
@@ -64,7 +74,7 @@ canvas{width:100%;height:100%;display:block}
 .resource{flex:1;text-align:center;padding:7px 2px;background:#ffffff08;border:1px solid var(--line);border-radius:10px;font-size:10px;color:var(--muted)}
 .resource b{display:block;color:#fff;font-size:13px;margin-top:2px}
 .section-title{font-size:15px;font-weight:900;margin:4px 2px 10px}
-.section-subtitle{color:var(--muted);font-size:11px;margin:-5px 2px 12px}
+.section-subtitle{color:var(--muted);font-size:11px;margin:-5px 2px 12px;line-height:1.9}
 .leader-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 8px;border-bottom:1px solid var(--line);font-size:12px;border-radius:10px}
 .leader-row:last-child{border-bottom:0}
 .leader-rank{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#ffffff0d;color:var(--gold);font-weight:900}
@@ -102,6 +112,11 @@ canvas{width:100%;height:100%;display:block}
 .hidden{display:none!important}
 .jumpbtn{position:absolute;left:10px;right:10px;bottom:8px;height:52px;border:0;border-radius:16px;background:linear-gradient(145deg,#f3d27a,#d9a93a);color:#2a2417;font-weight:900;font-size:17px;box-shadow:0 4px 0 #8f6a1c,0 6px 14px #0005;opacity:.92;font-family:inherit;touch-action:manipulation}
 .jumpbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f6a1c}
+.lockbox{border-color:#e0786a88;background:linear-gradient(145deg,#3a2424,#1f1717)}
+.share-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.share-grid .primary{padding:10px 8px;font-size:12px}
+.share-grid .wa{background:#25d366;color:#05260f}
+.share-grid .tgb{background:#2aabee;color:#03283a}
 .admin-search,.admin-text{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#ffffff0b;color:#fff;font:inherit;font-size:12px}
 .admin-search{margin-bottom:8px}.admin-text{min-height:90px;resize:vertical;line-height:1.9}
 .admin-row{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:12px;cursor:pointer}
@@ -127,6 +142,7 @@ canvas{width:100%;height:100%;display:block}
     <div class="stat">🏅 سطح<b id="level">۱</b></div>
     <div class="stat">🌴 نخل<b id="trees">۰</b></div>
   </div>
+  <div class="titlecard" id="titleCard"><div id="trophy"></div><div class="tc"><div class="tc1" id="tcName">ROOKIE</div><div class="tc2" id="tcLevel">LEVEL 1</div></div></div>
   <div class="lvbar" title="پیشرفت سطح"><i id="lvfill"></i></div>
   <nav class="topnav">
     <button class="tab active" data-tab="farm"><span class="sticker">🌴</span>نخلستان</button>
@@ -176,7 +192,7 @@ canvas{width:100%;height:100%;display:block}
     <button class="jumpbtn" id="jumpBtn" type="button">⬆ پرش</button>
     <div class="overlay" id="runOverlay">
       <h2 id="runTitle">باغبان دونده</h2>
-      <div id="runText">فقط یک دکمه داری: پرش! ضربه روی صفحه یا دکمهٔ پرش<br>از روی مانع‌های زمینی بپر، ولی زیر پرنده‌ها نپر!<br>🟤 خرما ۱ امتیاز · ⭐ مجول ۲۰ امتیاز و سرعت بیشتر<br>هر ۱۰۰ متر سریع‌تر می‌شود · هر ۵۰۰ متر یک ⭐</div>
+      <div id="runText">فقط یک دکمه داری: پرش! ضربه روی صفحه یا دکمهٔ پرش<br>از روی مانع‌های زمینی بپر، ولی زیر پرنده‌ها نپر!<br>🟤 خرما ۱ امتیاز · ⭐ مجول ۲۰ امتیاز و سرعت بیشتر<br>هر ۵۰۰ متر یک ⭐</div>
       <button class="primary" id="runStart" disabled>▶ شروع</button>
     </div>
   </div>
@@ -190,25 +206,27 @@ canvas{width:100%;height:100%;display:block}
 </section>
 
 <section class="view" id="view-missions">
-  <div class="section-title">🎯 مأموریت روزانه (اختیاری)</div>
-  <div class="section-subtitle">انجام این مأموریت اختیاری است و هر روز ساعت ۰۰:۰۰ به وقت ایران تازه می‌شود.</div>
-  <div class="info-card">
-    <h3>📤 لینک بازی را برای ۵ نفر بفرست — ۳۰۰ امتیاز</h3>
-    <p>انجام این مأموریت کاملاً اختیاری است. هر بار دکمهٔ «ارسال به دوستان» را بزنی و برای یک نفر بفرستی یک ارسال حساب می‌شود؛ لازم نیست آن‌ها وارد بازی شوند.</p>
+  <div class="section-title" id="missTitle">🔓 مأموریت باز شدن بازی</div>
+  <div class="section-subtitle" id="missSub">...</div>
+  <div class="info-card" id="missCard">
+    <h3>👥 ۵ نفر جدید را با لینک اختصاصی خودت به بازی بیاور</h3>
+    <p>لینک را از هر پیام‌رسانی می‌توانی بفرستی: تلگرام، واتساپ، روبیکا، بله و غیره. مأموریت فقط وقتی تکمیل می‌شود که دوستانت <b>واقعاً با لینک تو</b> وارد بازی شوند؛ فقط فرستادن لینک یا زدن دکمه حساب نمی‌شود.</p>
     <div class="bar"><i id="refBar"></i></div>
-    <div class="row" style="margin-top:8px"><span id="refCount">۰ از ۵</span><span class="muted" id="refState"></span></div>
+    <div class="row" style="margin-top:8px"><span id="refCount">۰ از ۵ نفر</span><span class="muted" id="refState"></span></div>
     <div class="linkbox" id="refLink">...</div>
-    <div class="btn-row">
-      <button class="primary ghost" id="refCopy">📋 کپی لینک</button>
-      <button class="primary" id="refShare">📤 ارسال به دوستان</button>
+    <div class="share-grid">
+      <button class="primary tgb" id="shTg" type="button">✈️ تلگرام</button>
+      <button class="primary wa" id="shWa" type="button">💬 واتساپ</button>
+      <button class="primary ghost" id="shOther" type="button">📤 روبیکا، بله و سایر برنامه‌ها</button>
+      <button class="primary ghost" id="refCopy" type="button">📋 کپی لینک</button>
     </div>
-    <div class="btn-row"><button class="primary" id="refClaim" disabled>🎁 دریافت ۳۰۰ امتیاز</button><button class="primary ghost" id="refRefresh">↻ به‌روزرسانی</button></div>
+    <div class="btn-row"><button class="primary ghost" id="refRefresh" type="button">↻ بررسی دعوت‌ها</button></div>
   </div>
 </section>
 
 <section class="view" id="view-ranking">
   <div class="section-title">🏆 رتبه‌بندی بازیکنان</div>
-  <div class="section-subtitle">امتیاز کاشت، برداشت، دویدن و مأموریت جمع می‌شود.</div>
+  <div class="section-subtitle">امتیاز کاشت، برداشت و دویدن جمع می‌شود.</div>
   <div class="rank-switch">
     <button type="button" id="rankWeeklyBtn" class="active">📅 رتبه‌بندی هفتگی</button>
     <button type="button" id="rankAllBtn">🌟 رتبه‌بندی کلی</button>
@@ -273,10 +291,10 @@ function setupTelegram(){
 
 const FIXED_PRICES={buy_water:15,buy_fertilizer:25,buy_seedling:40};
 const defaults={coins:120,score:0,all_time_score:0,level:1,trees:0,xp:0,xp_need:700,growth:0,prepared:0,planted:0,watered:0,fertilized:0,seedling:1,water:3,fertilizer:1};
-let state={...defaults},serverReady=false,connecting=false,isAdmin=false,booting=true,lastError="",busy=false,taskLabel="",actionPreview=null,toastTimer=null;
+let state={...defaults,locked:false},serverReady=false,connecting=false,isAdmin=false,booting=true,lastError="",busy=false,taskLabel="",actionPreview=null,toastTimer=null;
 let gameTime=0,lastFrame=0,W=0,H=0,DPR=1;
 let runnerStats={total_dates:0,total_majool:0,best_score:0,day_score:0,day_max:null};
-let refInfo={need:5,reward:300,count:0,claimed:false,link:"",optional:true};
+let refInfo={need:5,count:0,unlocked:true,link:""};
 
 const canvas=$("gameCanvas");let ctx=canvas.getContext("2d");
 const bgCanvas=document.createElement("canvas"),bgCtx=bgCanvas.getContext("2d");
@@ -299,7 +317,7 @@ function normalizeState(src){
   Object.keys(defaults).forEach(k=>{const v=Number(r[k]);r[k]=Number.isFinite(v)?v:defaults[k];});
   r.growth=Math.max(0,Math.min(100,r.growth));
   r.all_time_score=Math.max(Number(r.all_time_score)||0,Number(r.score)||0);
-  r.gate=false;
+  r.locked=!!(src&&src.locked);
   return r;
 }
 
@@ -323,18 +341,24 @@ async function api(path,data={},safe=false){
   let res;
   try{res=await r.json();}catch{throw new Error("پاسخ سرور قابل خواندن نیست.");}
   if(!r.ok||!res.success){
-    throw new Error(res?.error||"ارتباط با سرور برقرار نشد.");
+    const err=new Error(res?.error||"ارتباط با سرور برقرار نشد.");
+    err.code=res?.code||"";
+    throw err;
   }
   return res;
 }
 
 function applyServerState(s){
   if(!s||typeof s!=="object")throw new Error("اطلاعات بازی از سرور دریافت نشد.");
-  const oldLevel=state.level;
+  const oldLevel=state.level,wasLocked=state.locked;
   state=normalizeState(s);serverReady=true;lastError="";
   if(serverReadyOnce&&state.level>oldLevel){
     const titleChange=levelTitle(state.level)!==levelTitle(oldLevel);
-    toast("🎉 سطح "+fa(state.level)+" ("+levelTitle(state.level)+")"+(titleChange?" — عنوان جدید باز شد!":""));
+    toast("🎉 Level "+state.level+" · "+levelTitle(state.level)+(titleChange?" — new rank unlocked!":""));
+  }
+  if(serverReadyOnce&&wasLocked&&!state.locked){
+    toast("🔓 مأموریت کامل شد؛ بازی باز شد!");
+    setTimeout(()=>openTab("farm"),400);
   }
   serverReadyOnce=true;
   ui();
@@ -355,45 +379,85 @@ async function login(){
     setAdmin(!!res.is_admin);
     try{
       const pend=JSON.parse(localStorage.getItem(PEND_KEY)||"null");
-      if(pend&&TASKS[pend.a]&&Date.now()-pend.t<7200000)setTimeout(()=>perform(pend.a,pend.t),600);
+      if(pend&&TASKS[pend.a]&&Date.now()-pend.t<7200000&&!state.locked)setTimeout(()=>perform(pend.a,pend.t),600);
       else savePend(null);
     }catch{}
     if(res.runner)runnerStats=res.runner;
     if(res.ref)refInfo=res.ref;
     renderRunnerInfo();renderRef();
-    toast(res.bonus?"🎁 "+fa(res.bonus)+" سکه هدیهٔ روزانه":"به نخلستان ماهان خوش آمدی");
+    if(state.locked){openTab("missions");toast("🔒 برای باز شدن بازی، مأموریت را انجام بده");}
+    else toast(res.bonus?"🎁 "+fa(res.bonus)+" سکه هدیهٔ روزانه":"به نخلستان ماهان خوش آمدی");
   }catch(e){
     serverReady=false;connecting=false;lastError=e.message;ui();toast(e.message);
   }
 }
 
-/* ========= سطح، عنوان‌ها و ظاهر نخلستان ========= */
-function levelTitle(level){
-  const lv=Math.max(1,Math.floor(Number(level)||1));
-  if(lv<=10)return "بذرآفرین";
-  if(lv<=30)return "جوانه‌ساز";
-  if(lv<=60)return "رویشگر";
-  if(lv<=100)return "نخل‌بان";
-  if(lv<=200)return "استاد رویش";
-  if(lv<=300)return "فرمانروای نخلستان";
-  if(lv<=500)return "سالار نخلستان";
-  return "افسانه جاودان نخلستان";
+/* ========= سطح، عنوان انگلیسی و جام افتخار ========= */
+const RANKS=[
+  {from:1,name:"ROOKIE",c:["#b08a5a","#6b4a2a"],col:"#c9a273"},
+  {from:5,name:"SPROUT",c:["#c9824a","#8a4f22"],col:"#e0a066"},
+  {from:15,name:"PLANTER",c:["#d9a066","#a0652d"],col:"#e8b27a"},
+  {from:30,name:"GARDENER",c:["#e3e8f0","#9aa5b5"],col:"#dfe6f0"},
+  {from:50,name:"GROWER",c:["#f0f4fa","#a9b4c6"],col:"#eef3fa"},
+  {from:75,name:"HARVESTER",c:["#ffd75e","#d19a1c"],col:"#ffd75e"},
+  {from:100,name:"MASTER",c:["#ffe27a","#e0a41f"],col:"#ffe27a"},
+  {from:150,name:"EXPERT",c:["#ffe98f","#e8aa1e"],col:"#ffe98f"},
+  {from:200,name:"CHAMPION",c:["#eaf6ff","#9fc4e6"],col:"#cfe9ff"},
+  {from:260,name:"GRANDMASTER",c:["#bff3ff","#5fd0f5"],col:"#8fe8ff"},
+  {from:330,name:"LEGEND",c:["#d9c8ff","#8a63f0"],col:"#c4aaff"},
+  {from:400,name:"MYTHIC",c:["#ffb3b3","#e0405a"],col:"#ff8aa0"},
+  {from:460,name:"TITAN",c:["#ffd6f2","#b05cff"],col:"#ff9be8"},
+  {from:500,name:"EMPEROR",c:["#fff3b0","#ffb400"],col:"#ffd24a"}
+];
+function rankIndex(level){
+  const lv=Math.max(1,Math.floor(Number(level)||1));let idx=0;
+  for(let i=0;i<RANKS.length;i++)if(lv>=RANKS[i].from)idx=i;
+  return idx;
 }
-
+function levelTitle(level){return RANKS[rankIndex(level)].name;}
 function tierOf(level){return Math.floor((Math.max(1,level)-1)/10);}
 function tierName(level){
   const lv=Math.max(1,Math.floor(Number(level)||1));
-  return "سطح "+fa(lv)+" · "+levelTitle(lv);
+  return "LEVEL "+lv+" · "+levelTitle(lv);
 }
-function hsl(h,s,l){return "hsl("+(((h%360)+360)%360)+","+s+"%,"+l+"%)";}
+/* جام افتخار: با بالا رفتن رتبه بزرگ‌تر و باشکوه‌تر می‌شود */
+function trophySVG(t){
+  const R=RANKS[t],g="tg"+t,a=R.c[0],b=R.c[1];
+  let s='<svg viewBox="0 0 64 64" width="'+(46+t*1.3)+'" height="'+(46+t*1.3)+'" aria-hidden="true"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs>';
+  if(t>=13)s+='<circle class="tglow" cx="32" cy="30" r="29" fill="#ffd24a"/>';
+  else if(t>=9)s+='<circle class="tglow" cx="32" cy="30" r="26" fill="'+a+'"/>';
+  if(t>=10)s+='<path d="M15 22c-9-2-12-10-12-14 6 0 11 3 15 8zM49 22c9-2 12-10 12-14-6 0-11 3-15 8z" fill="url(#'+g+')" stroke="'+b+'" stroke-width="1"/><path d="M13 20c-5-2-8-6-8-9M51 20c5-2 8-6 8-9" stroke="#fff8" stroke-width="1" fill="none"/>';
+  if(t>=11)s+='<g class="tflame"><path d="M26 12c-3-5 2-7 1-12 5 3 6 7 5 10 2-1 3-3 3-5 3 4 2 9-2 11z" fill="#ff7a2a"/><path d="M29 11c-1-3 1-4 1-6 3 2 3 4 2 6z" fill="#ffd24a"/></g>';
+  if(t>=12)s+='<path d="M8 40a24 24 0 0 1 48 0" fill="none" stroke="#ff6b6b" stroke-width="2"/><path d="M11 40a21 21 0 0 1 42 0" fill="none" stroke="#ffd54a" stroke-width="2"/><path d="M14 40a18 18 0 0 1 36 0" fill="none" stroke="#6bdc7a" stroke-width="2"/><path d="M17 40a15 15 0 0 1 30 0" fill="none" stroke="#4da3ff" stroke-width="2"/>';
+  if(t>=7)s+='<path d="M12 22c-4 8-2 18 6 24M52 22c4 8 2 18-6 24" fill="none" stroke="#5fbf5a" stroke-width="2.4" stroke-linecap="round"/><g fill="#6fd16a"><ellipse cx="11" cy="28" rx="2.6" ry="1.4" transform="rotate(-50 11 28)"/><ellipse cx="11" cy="36" rx="2.6" ry="1.4" transform="rotate(-20 11 36)"/><ellipse cx="14" cy="43" rx="2.6" ry="1.4" transform="rotate(10 14 43)"/><ellipse cx="53" cy="28" rx="2.6" ry="1.4" transform="rotate(50 53 28)"/><ellipse cx="53" cy="36" rx="2.6" ry="1.4" transform="rotate(20 53 36)"/><ellipse cx="50" cy="43" rx="2.6" ry="1.4" transform="rotate(-10 50 43)"/></g>';
+  s+='<path d="M17 16c-8 0-9 11 0 15M47 16c8 0 9 11 0 15" fill="none" stroke="url(#'+g+')" stroke-width="3.4" stroke-linecap="round"/>';
+  s+='<path d="M16 10h32c0 17-4 29-16 31C20 39 16 27 16 10z" fill="url(#'+g+')" stroke="'+b+'" stroke-width="1.2"/>';
+  s+='<path d="M20 13c0 12 3 21 9 25" fill="none" stroke="#fff9" stroke-width="2" stroke-linecap="round"/>';
+  s+='<rect x="28" y="40" width="8" height="10" fill="url(#'+g+')"/><rect x="19" y="50" width="26" height="7" rx="2" fill="url(#'+g+')" stroke="'+b+'" stroke-width="1"/>';
+  if(t>=1)s+='<rect x="23" y="52.5" width="18" height="2" rx="1" fill="#0004"/>';
+  if(t>=4)s+='<path d="M32 17l2.6 5.4 5.9.8-4.3 4.1 1 5.9L32 30.5l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z" fill="#fff" stroke="'+b+'" stroke-width=".8"/>';
+  if(t>=6)s+='<circle cx="25" cy="53.5" r="1.8" fill="#e8344a"/><circle cx="32" cy="53.5" r="1.8" fill="#3aa0ff"/><circle cx="39" cy="53.5" r="1.8" fill="#35d17a"/>';
+  if(t>=13)s+='<path d="M19 6l5 4 8-7 8 7 5-4-2 11H21z" fill="#ffd24a" stroke="#b47d00" stroke-width="1.2"/><circle cx="32" cy="7" r="2" fill="#e8344a"/><circle cx="23" cy="12" r="1.5" fill="#3aa0ff"/><circle cx="41" cy="12" r="1.5" fill="#35d17a"/>';
+  return s+'</svg>';
+}
+let trophyShown=-1;
+function renderTitleCard(){
+  const idx=rankIndex(state.level),R=RANKS[idx];
+  if(idx!==trophyShown){$("trophy").innerHTML=trophySVG(idx);trophyShown=idx;}
+  $("titleCard").style.setProperty("--tcol",R.col);
+  $("tcName").textContent=R.name;
+  $("tcLevel").textContent="LEVEL "+Math.max(1,Math.floor(state.level));
+}
+
 function palFor(t){
   const h=(t*47+25)%360,night=t%7===6;
+  const hsl=(hh,s,l)=>"hsl("+(((hh%360)+360)%360)+","+s+"%,"+l+"%)";
   return{night,
     sky:night?[hsl(h,45,12),hsl(h,40,22),hsl(h+20,35,36)]:[hsl(h,55,62),hsl(h+18,60,78),hsl(h+35,65,85)],
     h1:night?hsl(h+90,25,20):hsl(h+110,28,52),h2:night?hsl(h+90,25,14):hsl(h+110,30,40),
     g:[hsl(26+(t%6)*5,42,50-(t%4)*2),hsl(24+(t%6)*5,42,38),hsl(22+(t%6)*5,38,26)]};
 }
-function bodyColor(t){return hsl((t*37+30)%360,72,52);}
+function bodyColor(t){return "hsl("+((t*37+30)%360)+",72%,52%)";}
 
 function ellipse(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),0,0,Math.PI*2);ctx.fill();}
 function line(x1,y1,x2,y2,color,w=2){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
@@ -577,8 +641,12 @@ function animate(ts){
   requestAnimationFrame(animate);
 }
 
-/* ========= تب‌ها ========= */
+/* ========= تب‌ها (تا باز شدن قفل، فقط مأموریت و رتبه‌بندی) ========= */
 function openTab(name){
+  if(state.locked&&(name==="farm"||name==="runner")){
+    toast("🔒 اول مأموریت باز شدن بازی را انجام بده");
+    name="missions";
+  }
   const target=$("view-"+name);if(!target)return;
   if(name!=="runner"&&R.running)endRun();
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
@@ -615,11 +683,13 @@ function ui(){
   $("level").textContent=fa(state.level);
   $("trees").textContent=fa(Math.round(state.trees));
   $("lvfill").style.width=Math.min(100,state.xp/Math.max(1,state.xp_need)*100)+"%";
+  renderTitleCard();
+  document.querySelectorAll('.tab[data-tab="farm"],.tab[data-tab="runner"]').forEach(b=>b.classList.toggle("locked",!!state.locked));
   const g=Math.max(0,Math.min(100,state.growth));
   $("growthbar").style.width=g+"%";$("growth").textContent=fa(Math.floor(g))+"٪ رشد";
   $("inventory").textContent=`نهال: ${fa(state.seedling)} · آب: ${fa(state.water)} · کود: ${fa(state.fertilizer)}`;
   $("waterCount").textContent=fa(state.water);$("fertCount").textContent=fa(state.fertilizer);$("seedCount").textContent=fa(state.seedling);
-  const ok=serverReady&&!busy;
+  const ok=serverReady&&!busy&&!state.locked;
   $("dig").disabled=!ok||!!state.prepared||!!state.planted;
   $("plant").disabled=!ok||!state.prepared||!!state.planted||state.seedling<1;
   $("water").disabled=!ok||!state.planted||!!state.watered||state.water<1;
@@ -634,18 +704,20 @@ function ui(){
     b.disabled=!ok||state.coins<cost;
   });
   $("retry").classList.toggle("hidden",serverReady||connecting||booting);
-  $("status").textContent=(connecting||booting)?"در حال اتصال...":!serverReady?"خطا در اتصال":busy&&taskLabel?"در حال انجام کار":g>=100&&state.planted?"آماده برداشت":state.planted?"نخل در حال رشد":state.prepared?"گودال آماده کاشت":"زمین آماده کاشت";
+  $("status").textContent=(connecting||booting)?"در حال اتصال...":!serverReady?"خطا در اتصال":state.locked?"🔒 قفل":busy&&taskLabel?"در حال انجام کار":g>=100&&state.planted?"آماده برداشت":state.planted?"نخل در حال رشد":state.prepared?"گودال آماده کاشت":"زمین آماده کاشت";
   $("stage").textContent=g>=100&&state.planted?"نخل بارده":state.planted?"نهال مجول":state.prepared?"آماده کاشت":"زمین آماده نشده";
-  $("hint").textContent=(connecting||booting)?"در حال دریافت اطلاعات نخلستان...":!serverReady?(lastError||"برای شروع باید اتصال تلگرام برقرار شود."):busy&&taskLabel?taskLabel+"... تا پایان کار صبر کن.":
+  $("hint").textContent=(connecting||booting)?"در حال دریافت اطلاعات نخلستان...":!serverReady?(lastError||"برای شروع باید اتصال تلگرام برقرار شود."):state.locked?"🔒 بازی قفل است؛ مأموریت را در تب «مأموریت» انجام بده.":busy&&taskLabel?taskLabel+"... تا پایان کار صبر کن.":
     !state.prepared&&!state.planted?"برای شروع، زمین را آماده کن.":!state.planted&&state.seedling<1?"نهال نداری؛ از فروشگاه نهال بخر.":!state.planted?"گودال آماده است؛ نهال مجول را بکار.":
     g>=100?"خرما آماده برداشت است.":!state.watered&&state.water<1?"آب نداری؛ از فروشگاه آب بخر.":!state.watered?"نهال را آبیاری کن.":
     !state.fertilized&&state.fertilizer<1?"کود نداری؛ از فروشگاه کود بخر.":!state.fertilized?"مرحله بعد، کوددهی نخل است.":"مراحل مراقبت از نخل را انجام بده.";
-  const needs=serverReady?getNeeds():[],box=$("needs");
+  const needs=serverReady&&!state.locked?getNeeds():[],box=$("needs");
   box.innerHTML="";needs.forEach(n=>{const r=document.createElement("div");r.textContent=n.text;box.appendChild(r);});
   box.classList.toggle("show",needs.length>0);
   document.querySelectorAll("[data-buy]").forEach(b=>b.classList.toggle("pulse",needs.some(n=>n.key===BUY_KEYS[b.dataset.buy])));
   $("buildInfo").textContent=(connecting||booting)?"در حال اتصال...":!serverReady?"اتصال برقرار نیست":tierName(state.level)+(isAdmin?" · ادمین ✓":"");
   $("sceneLabel").textContent=titles[getSceneStage()]||titles.land;
+  if(typeof R!=="undefined"&&!R.running&&!R.busySend)$("runStart").disabled=!serverReady||!!state.locked;
+  renderRef();
 }
 
 function runTimer(task){
@@ -664,7 +736,7 @@ function runTimer(task){
 const PEND_KEY="nakh_pending";
 function savePend(a,t){try{if(a)localStorage.setItem(PEND_KEY,JSON.stringify({a,t}));else localStorage.removeItem(PEND_KEY);}catch{}}
 async function perform(action,resumeAt){
-  if(!serverReady||busy)return;
+  if(!serverReady||busy||state.locked)return;
   const base0=TASKS[action];busy=true;
   const task=base0?{...base0,ms:state.step_ms||base0.ms,start:resumeAt||Date.now()}:null;
   try{
@@ -675,7 +747,10 @@ async function perform(action,resumeAt){
     const nn=getNeeds().filter(n=>!before.includes(n.key));
     const base=res.message||"ثبت شد";
     toast(nn.length?base+" — "+nn[0].text:base);
-  }catch(e){toast(e.message);}
+  }catch(e){
+    toast(e.message);
+    if(e.code==="locked"){state.locked=true;ui();openTab("missions");}
+  }
   finally{savePend(null);busy=false;taskLabel="";actionPreview=null;ui();}
 }
 $("dig").addEventListener("click",()=>perform("prepare"));
@@ -698,7 +773,7 @@ const ENVS=[
   {n:"طوفان شنی",sky:["#c98f4e","#efd09a"],hill:"#d7a964",hill2:"#b88848",gr:"#dcb677",gr2:"#bd9553",tree:"#8f7a38",sun:"#f9e2a0",body:"sun"}
 ];
 const DIM={rock:{w:32,h:22},cactus:{w:28,h:58},triple:{w:70,h:34},stump:{w:26,h:30},bucket:{w:26,h:34},scare:{w:28,h:54},wide:{w:46,h:32},pit:{w:52,h:0},bird:{w:34,h:18}};
-const R={running:false,over:true,token:"",dist:0,speed:12,dates:0,majool:0,jumpT:-1,buf:0,boost:0,objs:[],nextM:14,prevM:null,last:"",t0:0,flash:0,banner:0,bannerT:"",lvl:0,stars:0,hi:0,base:12,busySend:false};
+const R={running:false,over:true,token:"",dist:0,speed:12,dates:0,majool:0,jumpT:-1,buf:0,boost:0,objs:[],nextM:14,prevM:null,last:"",t0:0,flash:0,lvl:0,stars:0,hi:0,base:12,busySend:false};
 
 function resizeRun(){
   const w=rc.clientWidth,h=rc.clientHeight;if(!w||!h)return;
@@ -719,7 +794,7 @@ function renderRunnerInfo(){
   $("runBest").textContent=fa(runnerStats.best_score||0);
   $("runTotal").textContent=fa(runnerStats.total_dates||0)+" / "+fa(runnerStats.total_majool||0);
   $("runLvFill").style.width=Math.max(0,Math.min(100,(p-a)/(b-a)*100))+"%";
-  $("runStart").disabled=!serverReady;
+  $("runStart").disabled=!serverReady||!!state.locked;
 }
 
 function hx(c){return[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];}
@@ -738,12 +813,17 @@ function runJump(){
 
 async function startRun(){
   if(R.running||R.busySend||!serverReady)return;
+  if(state.locked){toast("🔒 اول مأموریت باز شدن بازی را انجام بده");openTab("missions");return;}
   $("runStart").disabled=true;
   try{
     const res=await api("/api/run/start");
     R.token=res.token;
-  }catch(e){toast(e.message);$("runStart").disabled=false;return;}
-  Object.assign(R,{running:true,over:false,dist:0,speed:12,dates:0,majool:0,jumpT:-1,buf:0,boost:0,objs:[],nextM:14,prevM:null,last:"",t0:performance.now(),flash:0,base:12,banner:0,bannerT:"",lvl:0,stars:0});
+  }catch(e){
+    toast(e.message);$("runStart").disabled=false;
+    if(e.code==="locked"){state.locked=true;ui();openTab("missions");}
+    return;
+  }
+  Object.assign(R,{running:true,over:false,dist:0,speed:12,dates:0,majool:0,jumpT:-1,buf:0,boost:0,objs:[],nextM:14,prevM:null,last:"",t0:performance.now(),flash:0,base:12,lvl:0,stars:0});
   $("runOverlay").classList.add("hidden");
 }
 
@@ -1047,19 +1127,20 @@ async function endRun(){
   const dates=R.dates,majool=R.majool,dist=Math.floor(R.dist),token=R.token;
   R.hi=Math.max(R.hi,dist);
   const stars=Math.floor(dist/500),extra=stars?" · 🌟 "+fa(stars)+" ستاره":"";
+  const head="🟤 "+fa(dates)+" خرما · ⭐ "+fa(majool)+" مجول · "+fa(dist)+" متر"+extra;
   $("runOverlay").classList.remove("hidden");
   $("runTitle").textContent="پایان دور";
-  $("runText").innerHTML="🟤 "+fa(dates)+" خرما · ⭐ "+fa(majool)+" مجول · "+fa(dist)+" متر"+extra+"<br>'در حال ثبت نتیجه...";
+  $("runText").innerHTML=head+"<br>در حال ثبت نتیجه...";
   try{
     const res=await api("/api/run/finish",{token,dates,majool,distance:dist,stars});
     if(res.runner)runnerStats=res.runner;
     if(res.state)applyServerState(res.state);
     renderRunnerInfo();
-    $("runText").innerHTML="🟤 "+fa(dates)+" خرما · ⭐ "+fa(majool)+" مجول · "+fa(dist)+" متر"+extra+"<br>'"+(res.credited?"✅ "+fa(res.credited)+" امتیاز اضافه شد":"امتیازی ثبت نشد");
+    $("runText").innerHTML=head+"<br>"+(res.credited?"✅ "+fa(res.credited)+" امتیاز اضافه شد":"امتیازی ثبت نشد");
   }catch(e){
-    $("runText").innerHTML="🟤 "+fa(dates)+" خرما · "+fa(dist)+" متر"+extra+"<br>'"+e.message;
+    $("runText").innerHTML=head+"<br>"+e.message;
   }finally{
-    R.busySend=false;$("runStart").textContent="▶ دور دوباره";$("runStart").disabled=!serverReady;
+    R.busySend=false;$("runStart").textContent="▶ دور دوباره";$("runStart").disabled=!serverReady||!!state.locked;
   }
 }
 $("runStart").addEventListener("click",startRun);
@@ -1073,37 +1154,61 @@ window.addEventListener("keydown",e=>{
 });
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&R.running)endRun();});
 
-/* ========= مأموریت اختیاری: دعوت ۵ نفر ========= */
+/* ========= مأموریت باز شدن بازی: دعوت واقعی ========= */
+function shareText(){return "بیا نخلستان ماهان گچساران را بازی کنیم! 🌴\nاز خاک گچساران تا سفره جهان 🌍";}
+function openExternal(url){
+  if(tg&&/^https:\/\/t\.me\//.test(url)&&tg.openTelegramLink)tg.openTelegramLink(url);
+  else if(tg&&tg.openLink)tg.openLink(url);
+  else window.open(url,"_blank","noopener");
+}
 function renderRef(){
-  const c=Math.min(refInfo.count,refInfo.need);
-  $("refBar").style.width=(c/refInfo.need*100)+"%";
-  $("refCount").textContent=fa(refInfo.count)+" از "+fa(refInfo.need)+" ارسال";
-  $("refState").textContent=refInfo.claimed?"✓ جایزهٔ امروز گرفته شد":refInfo.count>=refInfo.need?"آمادهٔ دریافت":"اختیاری";
-  $("refLink").textContent=refInfo.link||"لینک دعوت هنوز تنظیم نشده است";
-  $("refClaim").disabled=!serverReady||refInfo.claimed||refInfo.count<refInfo.need;
-  $("refCopy").disabled=!refInfo.link;$("refShare").disabled=!refInfo.link;
+  const need=refInfo.need||5,c=Math.min(refInfo.count||0,need);
+  const locked=!!state.locked;
+  $("refBar").style.width=(c/need*100)+"%";
+  $("refCount").textContent=fa(c)+" از "+fa(need)+" نفر وارد شدند";
+  $("refState").textContent=locked?"🔒 قفل":"✓ بازی باز است";
+  $("refLink").textContent=refInfo.link||"لینک دعوت هنوز تنظیم نشده است (BOT_USERNAME)";
+  $("missTitle").textContent=locked?"🔓 مأموریت باز شدن بازی":"✅ مأموریت انجام شد";
+  $("missSub").textContent=locked
+    ?"تا وقتی این مأموریت کامل نشود نمی‌توانی وارد نخلستان و باغبان دونده شوی."
+    :"بازی برایت باز است. می‌توانی دوستانت را باز هم دعوت کنی.";
+  $("missCard").classList.toggle("lockbox",locked);
+  const off=!refInfo.link;
+  ["shTg","shWa","shOther","refCopy"].forEach(id=>{$(id).disabled=off;});
 }
-async function refreshRef(){
-  if(!serverReady)return;
-  try{const r=await api("/api/mission/status",{},true);refInfo=r.ref;renderRef();}catch(e){toast(e.message);}
-}
-$("refRefresh").addEventListener("click",refreshRef);
-$("refClaim").addEventListener("click",async()=>{
-  $("refClaim").disabled=true;
+let refBusy=false;
+async function refreshRef(manual){
+  if(!serverReady||refBusy)return;
+  refBusy=true;
   try{
-    const r=await api("/api/mission/claim");
-    refInfo=r.ref;applyServerState(r.state);renderRef();toast("🎁 "+fa(refInfo.reward)+" امتیاز گرفتی!");
-  }catch(e){toast(e.message);renderRef();}
+    const r=await api("/api/mission/status",{},true);
+    refInfo=r.ref;
+    if(r.state)applyServerState(r.state);else renderRef();
+    if(manual===true)toast(state.locked?"هنوز "+fa(Math.max(0,refInfo.need-refInfo.count))+" نفر دیگر لازم است":"🔓 بازی باز است");
+  }catch(e){if(manual===true)toast(e.message);}
+  finally{refBusy=false;}
+}
+$("refRefresh").addEventListener("click",()=>refreshRef(true));
+$("shTg").addEventListener("click",()=>{
+  openExternal("https://t.me/share/url?url="+encodeURIComponent(refInfo.link)+"&text="+encodeURIComponent(shareText()));
+});
+$("shWa").addEventListener("click",()=>{
+  openExternal("https://wa.me/?text="+encodeURIComponent(shareText()+"\n"+refInfo.link));
+});
+$("shOther").addEventListener("click",async()=>{
+  if(navigator.share){
+    try{await navigator.share({title:"نخلستان ماهان گچساران",text:shareText(),url:refInfo.link});return;}catch(e){if(e&&e.name==="AbortError")return;}
+  }
+  try{await navigator.clipboard.writeText(shareText()+"\n"+refInfo.link);toast("متن و لینک کپی شد؛ در روبیکا یا بله بفرست");}
+  catch{toast("لینک را نگه دار و کپی کن");}
 });
 $("refCopy").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(refInfo.link);toast("لینک کپی شد");}
   catch{toast("لینک را نگه دار و کپی کن");}
 });
-$("refShare").addEventListener("click",()=>{
-  const u="https://t.me/share/url?url="+encodeURIComponent(refInfo.link)+"&text="+encodeURIComponent("بیا نخلستان ماهان گچساران را بازی کنیم! 🌴");
-  if(tg&&tg.openTelegramLink)tg.openTelegramLink(u);else window.open(u,"_blank","noopener");
-  api("/api/mission/share").then(r=>{refInfo=r.ref;renderRef();toast(refInfo.count>=refInfo.need?"✅ ۵ ارسال کامل شد؛ جایزه را بگیر":"ارسال "+fa(refInfo.count)+" از "+fa(refInfo.need)+" ثبت شد");}).catch(e=>toast(e.message));
-});
+setInterval(()=>{
+  if(state.locked&&!document.hidden&&$("view-missions").classList.contains("active"))refreshRef();
+},12000);
 
 /* ========= رتبه‌بندی هفتگی و کلی مستقل ========= */
 let lbLoading=false,rankMode="weekly",weeklyList=[],allTimeList=[];
@@ -1218,6 +1323,7 @@ async function openAdminPlayer(id){
     addKV(info,"امتیاز هفتگی",num(p.total_score));
     addKV(info,"آخرین ورود",fmtDate(p.last_seen));
     addKV(info,"سطح",num(s.level)+" ("+levelTitle(s.level)+")");
+    addKV(info,"قفل بازی",s.locked?"قفل 🔒":"باز 🔓");
     addKV(info,"سکه",num(s.coins));
     addKV(info,"نخل برداشت‌شده",num(s.trees));
     addKV(info,"دونده: خرما / مجول",num(ru.total_dates)+" / "+num(ru.total_majool));
