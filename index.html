@@ -209,8 +209,8 @@ canvas{width:100%;height:100%;display:block}
   <div class="section-title" id="missTitle">🔓 مأموریت باز شدن بازی</div>
   <div class="section-subtitle" id="missSub">...</div>
   <div class="info-card" id="missCard">
-    <h3>👥 ۵ نفر جدید را با لینک اختصاصی خودت به بازی بیاور</h3>
-    <p>لینک را از هر پیام‌رسانی می‌توانی بفرستی: تلگرام، واتساپ، روبیکا، بله و غیره. مأموریت فقط وقتی تکمیل می‌شود که دوستانت <b>واقعاً با لینک تو</b> وارد بازی شوند؛ فقط فرستادن لینک یا زدن دکمه حساب نمی‌شود.</p>
+    <h3>📤 لینک بازی را برای ۵ نفر بفرست</h3>
+    <p>لینک اختصاصی‌ات را با دکمه‌های زیر از تلگرام، واتساپ، روبیکا، بله یا هر پیام‌رسان دیگری بفرست. با هر بار ارسال، یک ارسال حساب می‌شود (بین دو ارسال چند ثانیه فاصله لازم است). با ۵ ارسال، بازی باز می‌شود.</p>
     <div class="bar"><i id="refBar"></i></div>
     <div class="row" style="margin-top:8px"><span id="refCount">۰ از ۵ نفر</span><span class="muted" id="refState"></span></div>
     <div class="linkbox" id="refLink">...</div>
@@ -1165,7 +1165,7 @@ function renderRef(){
   const need=refInfo.need||5,c=Math.min(refInfo.count||0,need);
   const locked=!!state.locked;
   $("refBar").style.width=(c/need*100)+"%";
-  $("refCount").textContent=fa(c)+" از "+fa(need)+" نفر وارد شدند";
+  $("refCount").textContent=fa(c)+" از "+fa(need)+" ارسال ثبت شد";
   $("refState").textContent=locked?"🔒 قفل":"✓ بازی باز است";
   $("refLink").textContent=refInfo.link||"لینک دعوت هنوز تنظیم نشده است (BOT_USERNAME)";
   $("missTitle").textContent=locked?"🔓 مأموریت باز شدن بازی":"✅ مأموریت انجام شد";
@@ -1189,17 +1189,28 @@ async function refreshRef(manual){
   finally{refBusy=false;}
 }
 $("refRefresh").addEventListener("click",()=>refreshRef(true));
+async function countShare(){
+  if(!state.locked)return;
+  try{
+    const r=await api("/api/mission/share");
+    refInfo=r.ref;
+    if(r.state)applyServerState(r.state);else renderRef();
+    if(state.locked)toast("✅ ارسال "+fa(refInfo.count)+" از "+fa(refInfo.need)+" ثبت شد");
+  }catch(e){toast(e.message);}
+}
 $("shTg").addEventListener("click",()=>{
   openExternal("https://t.me/share/url?url="+encodeURIComponent(refInfo.link)+"&text="+encodeURIComponent(shareText()));
+  countShare();
 });
 $("shWa").addEventListener("click",()=>{
   openExternal("https://wa.me/?text="+encodeURIComponent(shareText()+"\n"+refInfo.link));
+  countShare();
 });
 $("shOther").addEventListener("click",async()=>{
   if(navigator.share){
-    try{await navigator.share({title:"نخلستان ماهان گچساران",text:shareText(),url:refInfo.link});return;}catch(e){if(e&&e.name==="AbortError")return;}
+    try{await navigator.share({title:"نخلستان ماهان گچساران",text:shareText(),url:refInfo.link});countShare();return;}catch(e){if(e&&e.name==="AbortError")return;}
   }
-  try{await navigator.clipboard.writeText(shareText()+"\n"+refInfo.link);toast("متن و لینک کپی شد؛ در روبیکا یا بله بفرست");}
+  try{await navigator.clipboard.writeText(shareText()+"\n"+refInfo.link);toast("متن و لینک کپی شد؛ در روبیکا یا بله بفرست (کپی کردن ارسال حساب نمی‌شود)");}
   catch{toast("لینک را نگه دار و کپی کن");}
 });
 $("refCopy").addEventListener("click",async()=>{
