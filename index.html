@@ -1172,7 +1172,7 @@ function renderRef(){
   ["shTg","shWa","shOther","refCopy"].forEach(id=>{$(id).disabled=!refInfo.link;});
   const pd=$("shDone"),show=!!(pendShare&&pendShare.method==="manual");
   pd.classList.toggle("hidden",!show);
-  if(show)pd.disabled=Date.now()-pendShare.at<8000;
+  if(show)pd.disabled=false;
 }
 function tehranDay(){return new Date(Date.now()+12600000).toISOString().slice(0,10);}
 function renderBonus(){
@@ -1225,16 +1225,16 @@ $("shTg").addEventListener("click",async()=>{
   let b=null;
   try{b=await beginShare("tg_native");}catch(e){toast(e.message);return;}
   if(b.msg_id&&tg&&tg.shareMessage){
-    tg.shareMessage(b.msg_id,sent=>{if(sent)setTimeout(confirmShare,1100);else{pendShare=null;renderRef();}});
+    tg.shareMessage(b.msg_id,sent=>{if(sent)setTimeout(confirmShare,300);else{pendShare=null;renderRef();}});
     return;
   }
   try{await beginShare("manual");}catch(e){toast(e.message);return;}
-  openExternal(tgShareUrl());renderRef();
+  openExternal(tgShareUrl());renderRef();setTimeout(confirmShare,600);
 });
 $("shWa").addEventListener("click",async()=>{
   if(!refInfo.link)return;
   try{await beginShare("manual");}catch(e){toast(e.message);return;}
-  openExternal("https://wa.me/?text="+encodeURIComponent(shareText()+"\n"+refInfo.link));renderRef();
+  openExternal("https://wa.me/?text="+encodeURIComponent(shareText()+"\n"+refInfo.link));renderRef();setTimeout(confirmShare,600);
 });
 $("shOther").addEventListener("click",async()=>{
   if(!refInfo.link)return;
@@ -1242,11 +1242,11 @@ $("shOther").addEventListener("click",async()=>{
     try{
       await beginShare("webshare");
       await navigator.share({title:"نخلستان ماهان گچساران",text:shareText(),url:refInfo.link});
-      setTimeout(confirmShare,1600);return;
+      setTimeout(confirmShare,300);return;
     }catch(e){pendShare=null;if(e&&e.name==="AbortError")return;toast(e.message||"خطا");return;}
   }
   try{await beginShare("manual");await navigator.clipboard.writeText(shareText()+"\n"+refInfo.link);}catch{}
-  toast("متن و لینک کپی شد؛ در چت بفرست و بعد «لینک را فرستادم» را بزن");renderRef();
+  toast("متن و لینک کپی شد؛ در چت بفرست");renderRef();setTimeout(confirmShare,600);
 });
 let bonusBusy=false;
 async function claimBonus(){
