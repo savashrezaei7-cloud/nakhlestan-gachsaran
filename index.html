@@ -209,7 +209,7 @@ canvas{width:100%;height:100%;display:block}
   <div class="section-subtitle" id="missSub">...</div>
   <div class="info-card" id="missCard">
     <h3>📤 ارسال لینک بازی به ۵ نفر</h3>
-    <p>برای باز شدن قفل بازی ارسال لینک به ۵ نفر الزامی می‌باشد. فقط کافی است لینک را در چت تلگرام یا هر برنامهٔ دیگر بفرستی. بعد از ارسال، قفل به‌صورت خودکار باز می‌شود.</p>
+    <p>برای باز شدن قفل بازی ارسال لینک به ۵ نفر الزامی است. فقط کافی است لینک را در چت تلگرام یا هر برنامهٔ دیگر بفرستی. بعد از ارسال پنجم، قفل خودکار باز می‌شود و <b>۳۰۰ امتیاز جایزه</b> می‌گیری. 🎁</p>
     <div class="bar"><i id="refBar"></i></div>
     <div class="row" style="margin-top:8px"><span id="refCount">۰ از ۵ ارسال</span><span class="muted" id="refState"></span></div>
     <div class="linkbox" id="refLink">...</div>
@@ -1210,7 +1210,9 @@ async function confirmShare(){
     const r=await api("/api/mission/share/confirm",{token:p.token,method:p.method});
     pendShare=null;refInfo=r.ref;
     if(r.state)applyServerState(r.state);
-    toast(refInfo.count>=refInfo.need?"✅ مأموریت کامل شد؛ قفل بازی باز شد":"✅ ارسال "+fa(refInfo.count)+" از "+fa(refInfo.need)+" ثبت شد");
+    toast(refInfo.count>=refInfo.need
+      ? "✅ مأموریت کامل شد؛ "+(r.reward?fa(r.reward)+" امتیاز جایزه گرفتی و ":"")+"قفل بازی باز شد"
+      : "✅ ارسال "+fa(refInfo.count)+" از "+fa(refInfo.need)+" ثبت شد");
   }catch(e){
     toast(e.message);
     if(/منقضی|پیدا نشد|کامل شده|نامعتبر/.test(e.message))pendShare=null;
