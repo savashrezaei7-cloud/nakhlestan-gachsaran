@@ -213,13 +213,13 @@ canvas{width:100%;height:100%;display:block}
   <div class="section-subtitle" id="missSub">...</div>
   <div class="info-card" id="missCard">
     <h3>📤 ارسال لینک بازی برای ۵ نفر مختلف</h3>
-    <p>هر روز لینک اختصاصی‌ات را در تلگرام برای <b>۵ نفر مختلف</b> بفرست و <b>۱۰۰۰ امتیاز جایزه</b> بگیر. بعد از هر ارسال، یکی به شمارنده اضافه می‌شود و لازم نیست دوستانت بازی را باز کنند. جایزه بعد از ارسال پنجم خودکار اضافه می‌شود. 🎁<br>هر بار برای یک نفر جدید بفرست.</p>
+    <p>هر روز لینک اختصاصی‌ات را در تلگرام برای <b>۵ نفر مختلف</b> بفرست و <b>۱۰۰۰ امتیاز جایزه</b> بگیر. بعد از هر ارسال، یکی به شمارنده اضافه می‌شود و لازم نیست دوستانت بازی را باز کنند. جایزه بعد از ارسال پنجم خودکار اضافه می‌شود. 🎁<br>برای هر ارسال یا کپی، یک لینک تازه ساخته می‌شود؛ هر لینک را فقط برای <b>یک نفر جدید</b> بفرست. اگر یک نفر دو لینک از تو را باز کند، ارسال دوم حساب نمی‌شود.</p>
     <div class="bar"><i id="refBar"></i></div>
     <div class="row" style="margin-top:8px"><span id="refCount">۰ از ۵ ارسال</span><span class="muted" id="refState"></span></div>
     <div class="linkbox" id="refLink">...</div>
     <div class="share-grid">
       <button class="primary tgb" id="shTg" type="button">✈️ ارسال در تلگرام</button>
-      <button class="primary ghost" id="refCopy" type="button">📋 کپی لینک</button>
+      <button class="primary ghost" id="refCopy" type="button">📋 کپی لینک تازه</button>
     </div>
     <div class="btn-row"><button class="primary hidden" id="shDone" type="button">✅ فرستادم؛ ثبت ارسال</button></div>
     <div class="btn-row"><button class="primary ghost" id="refRefresh" type="button">↻ به‌روزرسانی</button></div>
@@ -1164,17 +1164,19 @@ function openExternal(url){
   else if(tg&&tg.openLink)tg.openLink(url);
   else window.open(url,"_blank","noopener");
 }
+// لینک یکتای ارسال جاری (با هر ارسال یا کپی یک لینک تازه ساخته می‌شود)
+let currentLink="";
 function renderRef(){
   const need=refInfo.need||5,c=Math.min(refInfo.count||0,need),locked=!!state.locked;
   $("refBar").style.width=(c/need*100)+"%";
   $("refCount").textContent=fa(c)+" از "+fa(need)+" ارسال امروز";
   $("refState").textContent=c>=need?"✓ تکمیل شد":locked?"🔒 قفل":"";
-  $("refLink").textContent=refInfo.link||"لینک دعوت هنوز تنظیم نشده است (BOT_USERNAME)";
+  $("refLink").textContent=refInfo.link?(currentLink||"با زدن «ارسال» یا «کپی»، برای هر نفر یک لینک تازه ساخته می‌شود."):"لینک دعوت هنوز تنظیم نشده است (BOT_USERNAME)";
   $("missTitle").textContent=locked?"🔓 مأموریت باز شدن بازی":"🎯 مأموریت روزانه";
   $("missSub").textContent=locked?"":"مأموریت امروز: لینک بازی را در تلگرام برای ۵ نفر مختلف بفرست و ۱۰۰۰ امتیاز بگیر.";
   $("missCard").classList.toggle("lockbox",locked);
   $("shTg").disabled=!refInfo.link||sharing||c>=need;
-  $("refCopy").disabled=!refInfo.link;
+  $("refCopy").disabled=!refInfo.link||sharing||c>=need;
 }
 function tehranDay(){return new Date(Date.now()+12600000).toISOString().slice(0,10);}
 function renderBonus(){
@@ -1197,7 +1199,7 @@ async function refreshRef(manual){
 
 $("refRefresh").addEventListener("click",()=>refreshRef(true));
 
-function tgShareUrl(){return "https://t.me/share/url?url="+encodeURIComponent(refInfo.link)+"&text="+encodeURIComponent(shareText());}
+function tgShareUrl(link){return "https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(shareText());}
 
 let sharing=false,pendingShare="";
 function setPending(token){pendingShare=token||"";$("shDone").classList.toggle("hidden",!pendingShare);}
@@ -1206,16 +1208,18 @@ function setPending(token){pendingShare=token||"";$("shDone").classList.toggle("
 async function confirmShare(token){
   try{
     const r=await api("/api/mission/share/confirm",{token,method:"tg_native"});
-    setPending("");
+    setPending("");currentLink="";
     refInfo=r.ref;
     if(r.state)applyServerState(r.state);
     toast(refInfo.count>=refInfo.need
       ? "✅ مأموریت کامل شد"+(r.reward?"؛ "+fa(r.reward)+" امتیاز جایزه گرفتی 🎁":"")
-      : "✅ ارسال "+fa(refInfo.count)+" از "+fa(refInfo.need)+" ثبت شد");
+      : "✅ ارسال "+fa(refInfo.count)+" از "+fa(refInfo.need)+" ثبت شد؛ برای نفر بعد لینک تازه می‌سازیم");
   }catch(e){
     if(e.code!=="wait")setPending("");
+    if(e.code==="dup"){currentLink="";refreshRef();}
     toast(e.message);
     if(e.code==="done")refreshRef();
+    renderRef();
   }
 }
 
@@ -1243,14 +1247,16 @@ async function shareToTelegram(){
   if((refInfo.count||0)>=(refInfo.need||5)){toast("مأموریت امروز کامل شده است");return;}
   sharing=true;setPending("");renderRef();
   try{
+    // هر ارسال یک توکن و لینک یکتا می‌گیرد
     const b=await api("/api/mission/share/begin",{method:"tg_native"});
+    currentLink=b.link||"";renderRef();
     let result=null;
     if(b.msg_id&&tg&&typeof tg.shareMessage==="function")result=await nativeShare(b.msg_id);
     if(result===true){
       await confirmShare(b.token);
     }else{
       // پنجرهٔ تلگرام ارسال را تأیید نکرد: دکمهٔ «ثبت ارسال» نشان داده می‌شود
-      if(result===null)openExternal(tgShareUrl());
+      if(result===null)openExternal(tgShareUrl(b.link||refInfo.link));
       setPending(b.token);
       toast(result===false?"اگر لینک را فرستادی، دکمهٔ «ثبت ارسال» را بزن":"لینک را برای یک نفر بفرست و بعد دکمهٔ «ثبت ارسال» را بزن");
     }
@@ -1271,9 +1277,23 @@ async function claimBonus(){
   bonusBusy=false;renderBonus();
 }
 $("bonusBtn").addEventListener("click",claimBonus);
+// کپی لینک: هر بار یک لینک تازه (توکن جدید) ساخته می‌شود، نه لینک ثابت
 $("refCopy").addEventListener("click",async()=>{
-  try{await navigator.clipboard.writeText(refInfo.link);toast("لینک کپی شد");}
-  catch{toast("لینک را نگه دار و کپی کن");}
+  if(sharing||!refInfo.link)return;
+  if((refInfo.count||0)>=(refInfo.need||5)){toast("مأموریت امروز کامل شده است");return;}
+  sharing=true;renderRef();
+  try{
+    const b=await api("/api/mission/share/begin",{method:"tg_native"});
+    currentLink=b.link||refInfo.link;
+    setPending(b.token);
+    try{
+      await navigator.clipboard.writeText(currentLink);
+      toast("لینک تازه کپی شد؛ برای یک نفر بفرست و بعد «ثبت ارسال» را بزن");
+    }catch{
+      toast("لینک تازه ساخته شد؛ آن را نگه دار و کپی کن، بعد «ثبت ارسال» را بزن");
+    }
+  }catch(e){toast(e.message);}
+  finally{sharing=false;renderRef();}
 });
 setInterval(()=>{
   if(document.hidden||!serverReady)return;
