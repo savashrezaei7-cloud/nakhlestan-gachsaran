@@ -141,7 +141,7 @@ canvas{width:100%;height:100%;display:block}
   <div class="titlebox"><div class="brand">🌴 نخلستان ماهان گچساران 🌴</div><div class="tag">از خاک گچساران تا سفره جهان</div></div>
   <div class="tag" id="buildInfo" style="text-align:center;margin-top:4px">در حال اتصال...</div>
   <div class="stats">
-    <div class="stat"><svg class="coin" viewBox="0 0 24 24" width="13" height="13"><circle cx="12" cy="12" r="10" fill="#e8c77d" stroke="#b8902f" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#b8902f" stroke-width="1.6"/></svg> سکه<b id="coins">۱۲۰</b></div>
+    <div class="stat"><svg class="coin" viewBox="0 0 24 24" width="13" height="13"><circle cx="12" cy="12" r="10" fill="#e8c77d" stroke="#b8902f" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#b8902f" stroke-width="1.6"/></svg> سکه<b id="coins">۵۰۰</b></div>
     <div class="stat">⭐ امتیاز<b id="score">۰</b></div>
     <div class="stat">🌴 نخل<b id="trees">۰</b></div>
   </div>
@@ -212,8 +212,8 @@ canvas{width:100%;height:100%;display:block}
   <div class="section-title" id="missTitle">🎯 مأموریت روزانه</div>
   <div class="section-subtitle" id="missSub">...</div>
   <div class="info-card" id="missCard">
-    <h3>📤 ارسال لینک بازی در تلگرام برای ۵ نفر</h3>
-    <p>هر روز لینک بازی را در تلگرام برای ۵ نفر (یا گروه) بفرست و <b>۱۰۰۰ امتیاز جایزه</b> بگیر. بعد از هر ارسال، همان لحظه یکی به شمارنده اضافه می‌شود. جایزه بعد از ارسال پنجم خودکار اضافه می‌شود. 🎁</p>
+    <h3>📤 ارسال لینک بازی برای ۵ نفر مختلف</h3>
+    <p>هر روز لینک اختصاصی‌ات را در تلگرام برای <b>۵ نفر مختلف</b> بفرست و <b>۱۰۰۰ امتیاز جایزه</b> بگیر. بعد از هر ارسال، یکی به شمارنده اضافه می‌شود و لازم نیست دوستانت بازی را باز کنند. جایزه بعد از ارسال پنجم خودکار اضافه می‌شود. 🎁<br>هر بار برای یک نفر جدید بفرست.</p>
     <div class="bar"><i id="refBar"></i></div>
     <div class="row" style="margin-top:8px"><span id="refCount">۰ از ۵ ارسال</span><span class="muted" id="refState"></span></div>
     <div class="linkbox" id="refLink">...</div>
@@ -221,6 +221,7 @@ canvas{width:100%;height:100%;display:block}
       <button class="primary tgb" id="shTg" type="button">✈️ ارسال در تلگرام</button>
       <button class="primary ghost" id="refCopy" type="button">📋 کپی لینک</button>
     </div>
+    <div class="btn-row"><button class="primary hidden" id="shDone" type="button">✅ فرستادم؛ ثبت ارسال</button></div>
     <div class="btn-row"><button class="primary ghost" id="refRefresh" type="button">↻ به‌روزرسانی</button></div>
   </div>
   <div class="info-card" id="bonusCard">
@@ -268,7 +269,6 @@ canvas{width:100%;height:100%;display:block}
 "use strict";
 const WORKER_URL="https://nakhlestan-bot.savashrezaei7.workers.dev";
 let tg=null,initData="";
-let sharing=false;
 const $=id=>document.getElementById(id);
 const fa=v=>String(v??0).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
 const num=v=>fa(Math.round(Number(v)||0));
@@ -298,7 +298,7 @@ function setupTelegram(){
 }
 
 const FIXED_PRICES={buy_water:15,buy_fertilizer:25,buy_seedling:40};
-const defaults={coins:120,score:0,all_time_score:0,level:1,trees:0,xp:0,xp_need:700,growth:0,prepared:0,planted:0,watered:0,fertilized:0,seedling:1,water:3,fertilizer:1};
+const defaults={coins:500,score:0,all_time_score:0,level:1,trees:0,xp:0,xp_need:700,growth:0,prepared:0,planted:0,watered:0,fertilized:0,seedling:1,water:3,fertilizer:1};
 let state={...defaults,locked:false},serverReady=false,connecting=false,isAdmin=false,booting=true,lastError="",busy=false,taskLabel="",actionPreview=null,toastTimer=null;
 let gameTime=0,lastFrame=0,W=0,H=0,DPR=1;
 let runnerStats={total_dates:0,total_majool:0,best_score:0,day_score:0,day_max:null};
@@ -1171,7 +1171,7 @@ function renderRef(){
   $("refState").textContent=c>=need?"✓ تکمیل شد":locked?"🔒 قفل":"";
   $("refLink").textContent=refInfo.link||"لینک دعوت هنوز تنظیم نشده است (BOT_USERNAME)";
   $("missTitle").textContent=locked?"🔓 مأموریت باز شدن بازی":"🎯 مأموریت روزانه";
-  $("missSub").textContent=locked?"":"مأموریت امروز: لینک بازی را در تلگرام برای ۵ نفر بفرست و ۱۰۰۰ امتیاز بگیر.";
+  $("missSub").textContent=locked?"":"مأموریت امروز: لینک بازی را در تلگرام برای ۵ نفر مختلف بفرست و ۱۰۰۰ امتیاز بگیر.";
   $("missCard").classList.toggle("lockbox",locked);
   $("shTg").disabled=!refInfo.link||sharing||c>=need;
   $("refCopy").disabled=!refInfo.link;
@@ -1199,44 +1199,60 @@ $("refRefresh").addEventListener("click",()=>refreshRef(true));
 
 function tgShareUrl(){return "https://t.me/share/url?url="+encodeURIComponent(refInfo.link)+"&text="+encodeURIComponent(shareText());}
 
+let sharing=false,pendingShare="";
+function setPending(token){pendingShare=token||"";$("shDone").classList.toggle("hidden",!pendingShare);}
+
 // ثبت یک ارسال (هر توکن فقط یک بار شمرده می‌شود)
 async function confirmShare(token){
   try{
     const r=await api("/api/mission/share/confirm",{token,method:"tg_native"});
+    setPending("");
     refInfo=r.ref;
     if(r.state)applyServerState(r.state);
     toast(refInfo.count>=refInfo.need
       ? "✅ مأموریت کامل شد"+(r.reward?"؛ "+fa(r.reward)+" امتیاز جایزه گرفتی 🎁":"")
       : "✅ ارسال "+fa(refInfo.count)+" از "+fa(refInfo.need)+" ثبت شد");
-  }catch(e){toast(e.message);}
+  }catch(e){
+    if(e.code!=="wait")setPending("");
+    toast(e.message);
+    if(e.code==="done")refreshRef();
+  }
+}
+
+// پنجرهٔ ارسال خودِ تلگرام: true = ارسال شد، false = ارسال نشد، null = پشتیبانی نمی‌شود
+function nativeShare(msgId){
+  return new Promise(resolve=>{
+    let done=false;
+    const onSent=()=>fin(true),onFail=()=>fin(false);
+    const fin=v=>{
+      if(done)return;done=true;
+      try{tg.offEvent("shareMessageSent",onSent);tg.offEvent("shareMessageFailed",onFail);}catch(_e){}
+      resolve(v);
+    };
+    try{
+      tg.onEvent("shareMessageSent",onSent);
+      tg.onEvent("shareMessageFailed",onFail);
+      tg.shareMessage(msgId,ok=>{if(ok===true)fin(true);else setTimeout(()=>fin(false),800);});
+    }catch(_e){fin(null);return;}
+    setTimeout(()=>fin(false),120000);
+  });
 }
 
 async function shareToTelegram(){
   if(sharing||!refInfo.link)return;
   if((refInfo.count||0)>=(refInfo.need||5)){toast("مأموریت امروز کامل شده است");return;}
-  sharing=true;renderRef();
+  sharing=true;setPending("");renderRef();
   try{
     const b=await api("/api/mission/share/begin",{method:"tg_native"});
-    let viaNative=false;
-    if(b.msg_id&&tg&&typeof tg.shareMessage==="function"){
-      viaNative=true;
-      await new Promise(resolve=>{
-        let finished=false;
-        const end=()=>{if(!finished){finished=true;resolve();}};
-        try{
-          tg.shareMessage(b.msg_id,async sent=>{
-            if(sent)await confirmShare(b.token);
-            end();
-          });
-        }catch(_e){viaNative=false;end();return;}
-        setTimeout(end,120000);
-      });
-    }
-    if(!viaNative){
-      // روش جایگزین: پنجرهٔ انتخاب مخاطب تلگرام باز می‌شود و ثبت انجام می‌شود
-      openExternal(tgShareUrl());
-      await sleep(1500);
+    let result=null;
+    if(b.msg_id&&tg&&typeof tg.shareMessage==="function")result=await nativeShare(b.msg_id);
+    if(result===true){
       await confirmShare(b.token);
+    }else{
+      // پنجرهٔ تلگرام ارسال را تأیید نکرد: دکمهٔ «ثبت ارسال» نشان داده می‌شود
+      if(result===null)openExternal(tgShareUrl());
+      setPending(b.token);
+      toast(result===false?"اگر لینک را فرستادی، دکمهٔ «ثبت ارسال» را بزن":"لینک را برای یک نفر بفرست و بعد دکمهٔ «ثبت ارسال» را بزن");
     }
   }catch(e){
     toast(e.message);
@@ -1245,6 +1261,7 @@ async function shareToTelegram(){
   }
 }
 $("shTg").addEventListener("click",shareToTelegram);
+$("shDone").addEventListener("click",()=>{if(pendingShare)confirmShare(pendingShare);});
 
 let bonusBusy=false;
 async function claimBonus(){
