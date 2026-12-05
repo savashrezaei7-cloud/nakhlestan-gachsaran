@@ -127,6 +127,11 @@ canvas{width:100%;height:100%;display:block}
 .kv span:last-child{unicode-bidi:plaintext;text-align:end;word-break:break-all}
 .btn-row{display:flex;gap:8px;margin-top:8px}.btn-row .primary{flex:1;padding:9px 12px}
 .linkbox{direction:ltr;text-align:left;word-break:break-all;font-size:11px;background:#ffffff0b;border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;color:#dfe8df}
+.hall{border:2px solid var(--gold);border-radius:16px;padding:10px;margin-bottom:10px;background:linear-gradient(145deg,#3a3318,#1a2a1f);box-shadow:0 0 18px #e8c77d44,inset 0 0 14px #e8c77d1a}
+.hall-title{text-align:center;font-weight:900;font-size:13px;color:var(--gold);margin-bottom:8px}
+.hall .winners{margin-bottom:0}
+.hall .win{box-shadow:0 0 10px #0006}
+.hall-empty{text-align:center;color:var(--muted);font-size:11px;line-height:1.9}
 @media(max-width:370px){.tab{font-size:9px}.act b{font-size:9px}}
 </style>
 </head>
@@ -232,7 +237,7 @@ canvas{width:100%;height:100%;display:block}
     <button type="button" id="rankWeeklyBtn" class="active">📅 رتبه‌بندی هفتگی</button>
     <button type="button" id="rankAllBtn">🌟 رتبه‌بندی کلی</button>
   </div>
-  <div class="info-card wk"><svg class="glass" viewBox="0 0 40 60" aria-hidden="true"><g class="flip"><path d="M7 4h26M7 56h26" stroke="#e8c77d" stroke-width="3" stroke-linecap="round"/><path d="M10 5c0 15 10 19 10 25s-10 10-10 25M30 5c0 15-10 19-10 25s10 10 10 25" fill="#ffffff14" stroke="#e8c77d" stroke-width="2"/><path class="sandT" d="M12 8h16c-1 8-8 12-8 15 0-3-7-7-8-15z" fill="#f0c25a"/><path class="sandB" d="M20 36c-6 6-8 12-8 18h16c0-6-2-12-8-18z" fill="#f0c25a"/><rect class="stream" x="19.4" y="22" width="1.2" height="30" fill="#f0c25a"/></g></svg><div class="wkt"><div class="wk1">مانده تا اعلام اولین برندهٔ نخلستان</div><div class="wk2" id="wlTime">...</div><div class="wk3" id="wlDate">...</div></div></div>
+  <div class="info-card wk"><svg class="glass" viewBox="0 0 40 60" aria-hidden="true"><g class="flip"><path d="M7 4h26M7 56h26" stroke="#e8c77d" stroke-width="3" stroke-linecap="round"/><path d="M10 5c0 15 10 19 10 25s-10 10-10 25M30 5c0 15-10 19-10 25s10 10 10 25" fill="#ffffff14" stroke="#e8c77d" stroke-width="2"/><path class="sandT" d="M12 8h16c-1 8-8 12-8 15 0-3-7-7-8-15z" fill="#f0c25a"/><path class="sandB" d="M20 36c-6 6-8 12-8 18h16c0-6-2-12-8-18z" fill="#f0c25a"/><rect class="stream" x="19.4" y="22" width="1.2" height="30" fill="#f0c25a"/></g></svg><div class="wkt"><div class="wk1">مانده تا اعلام برندگان هفته و صفر شدن امتیازها</div><div class="wk2" id="wlTime">...</div><div class="wk3" id="wlDate">...</div></div></div>
   <div id="winnersBox"></div>
   <div class="info-card" style="padding:6px 8px"><div id="leaderboard"><div class="empty">کمی صبر کن...</div></div></div>
   <button class="primary" id="refreshRanking" style="width:100%">↻ به‌روزرسانی رتبه‌بندی</button>
@@ -1285,9 +1290,11 @@ async function loadLeaderboard(){
     if(!r.ok)throw new Error("ناموفق");
     const res=await r.json();
     const wb=$("winnersBox");wb.textContent="";
+    const hall=document.createElement("div");hall.className="hall";
+    const ht=document.createElement("div");ht.className="hall-title";
+    hall.appendChild(ht);
     if(res.winners&&res.winners.list&&res.winners.list.length){
-      const t=document.createElement("div");t.className="section-subtitle";t.style.margin="0 2px 6px";
-      t.textContent="🏅 برندگان هفتهٔ قبل ("+shamsi(String(res.winners.week_end).slice(0,10))+")";wb.appendChild(t);
+      ht.textContent="🏆 تالار افتخار — برندگان هفتهٔ قبل ("+shamsi(String(res.winners.week_end).slice(0,10))+")";
       const grid=document.createElement("div");grid.className="winners";
       res.winners.list.slice(0,3).forEach((w,i)=>{
         const d=document.createElement("div");d.className="win w"+(i+1);
@@ -1296,8 +1303,13 @@ async function loadLeaderboard(){
         const s=document.createElement("span");s.textContent=num(w.score)+" امتیاز";
         d.append(m,n,s);grid.appendChild(d);
       });
-      wb.appendChild(grid);
+      hall.appendChild(grid);
+    }else{
+      ht.textContent="🏆 تالار افتخار";
+      const e=document.createElement("div");e.className="hall-empty";e.textContent="برندگان هفته پس از پایان هفته (شنبه ۰۰:۰۰ تهران) اینجا اعلام می‌شوند.";
+      hall.appendChild(e);
     }
+    wb.appendChild(hall);
     weeklyList=res.players||[];
     allTimeList=res.all_time_players||weeklyList;
     renderRankingList();
