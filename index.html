@@ -391,7 +391,7 @@ async function login(){
       else savePend(null);
     }catch{}
     if(res.runner)runnerStats=res.runner;
-    if(res.ref)refInfo=res.ref;
+    if(res.ref){refInfo=res.ref;refAt=Date.now();}
     renderRunnerInfo();renderRef();
     const bonusMsg=res.bonus?"🎁 "+fa(res.bonus)+" سکه هدیهٔ روزانه گرفتی! ":"";
     if(state.locked){openTab("missions");toast(bonusMsg+"🔒 برای باز شدن بازی، مأموریت را انجام بده");}
@@ -1184,12 +1184,15 @@ function renderBonus(){
   $("bonusText").textContent=ready?"هدیهٔ امروزت آماده است؛ دکمهٔ زیر را بزن.":"هدیهٔ بعدی ساعت ۰۰:۰۰ به وقت تهران ("+fa(Math.floor(left/3600000))+" ساعت و "+fa(Math.floor(left%3600000/60000))+" دقیقهٔ دیگر) داده می‌شود.";
   $("bonusBtn").disabled=!serverReady||!ready;
 }
-let refBusy=false;
-async function refreshRef(manual){
+// وضعیت مأموریت: درخواست خودکار (باز کردن تب) حداکثر دقیقه‌ای یک بار؛ دکمهٔ «به‌روزرسانی» و رویدادهای مهم همیشه تازه می‌گیرند
+let refBusy=false,refAt=0;
+async function refreshRef(manual,force){
   if(!serverReady||refBusy)return;
+  if(manual!==true&&!force&&Date.now()-refAt<60000)return;
   refBusy=true;
   try{
     const r=await api("/api/mission/status",{},true);
+    refAt=Date.now();
     refInfo=r.ref;
     if(r.state)applyServerState(r.state);else renderRef();
     if(manual===true)toast(refInfo.completed?"مأموریت امروز کامل شده":"ارسال‌های امروز: "+fa(refInfo.count)+" از "+fa(refInfo.need));
@@ -1209,16 +1212,16 @@ async function confirmShare(token){
   try{
     const r=await api("/api/mission/share/confirm",{token,method:"tg_native"});
     setPending("");currentLink="";
-    refInfo=r.ref;
+    refInfo=r.ref;refAt=Date.now();
     if(r.state)applyServerState(r.state);
     toast(refInfo.count>=refInfo.need
       ? "✅ مأموریت کامل شد"+(r.reward?"؛ "+fa(r.reward)+" امتیاز جایزه گرفتی 🎁":"")
       : "✅ ارسال "+fa(refInfo.count)+" از "+fa(refInfo.need)+" ثبت شد؛ برای نفر بعد لینک تازه می‌سازیم");
   }catch(e){
     if(e.code!=="wait")setPending("");
-    if(e.code==="dup"){currentLink="";refreshRef();}
+    if(e.code==="dup"){currentLink="";refreshRef(false,true);}
     toast(e.message);
-    if(e.code==="done")refreshRef();
+    if(e.code==="done")refreshRef(false,true);
     renderRef();
   }
 }
@@ -1295,15 +1298,17 @@ $("refCopy").addEventListener("click",async()=>{
   }catch(e){toast(e.message);}
   finally{sharing=false;renderRef();}
 });
+// تایمر سبک: فقط متن شمارش معکوس هدیه؛ دریافت خودکار هدیه بعد از تغییر روز حداکثر هر ۵ دقیقه یک بار تلاش می‌شود (بدون حلقهٔ درخواست در صورت خطا)
+let bonusTryAt=0;
 setInterval(()=>{
   if(document.hidden||!serverReady)return;
   renderBonus();
-  if(state.bonus_day&&state.bonus_day!==tehranDay())claimBonus();
+  if(state.bonus_day&&state.bonus_day!==tehranDay()&&Date.now()-bonusTryAt>300000){bonusTryAt=Date.now();claimBonus();}
   if(state.locked&&$("view-missions").classList.contains("active"))refreshRef();
-},12000);
+},30000);
 
 /* ========= رتبه‌بندی هفتگی و کلی مستقل ========= */
-let lbLoading=false,rankMode="weekly",weeklyList=[],allTimeList=[];
+let lbLoading=false,lbAt=0,rankMode="weekly",weeklyList=[],allTimeList=[];
 function shamsi(s){try{return new Date(s+"T12:00:00Z").toLocaleDateString("fa-IR");}catch{return s;}}
 function renderRankingList(){
   const box=$("leaderboard");
@@ -1319,9 +1324,13 @@ function renderRankingList(){
     row.append(rk,nm,sc);box.appendChild(row);
   });
 }
-async function loadLeaderboard(){
-  if(lbLoading)return;lbLoading=true;
-  const box=$("leaderboard");box.innerHTML='<div class="empty">در حال دریافت...</div>';
+// باز کردن مجدد تب در کمتر از ۶۰ ثانیه از لیست قبلی استفاده می‌کند؛ دکمهٔ «به‌روزرسانی» همیشه تازه می‌گیرد (force=true)
+async function loadLeaderboard(force){
+  if(lbLoading)return;
+  if(force!==true&&lbAt&&Date.now()-lbAt<60000)return;
+  lbLoading=true;
+  const box=$("leaderboard");
+  if(!lbAt)box.innerHTML='<div class="empty">در حال دریافت...</div>';
   try{
     const r=await request("/api/leaderboard",{method:"GET",headers:{Accept:"application/json"}},15000,true);
     if(!r.ok)throw new Error("ناموفق");
@@ -1350,7 +1359,8 @@ async function loadLeaderboard(){
     weeklyList=res.players||[];
     allTimeList=res.all_time_players||weeklyList;
     renderRankingList();
-  }catch(_e){box.innerHTML='<div class="empty">فعلاً دریافت رتبه‌بندی ممکن نیست.</div>';}
+    lbAt=Date.now();
+  }catch(_e){if(!lbAt)box.innerHTML='<div class="empty">فعلاً دریافت رتبه‌بندی ممکن نیست.</div>';else toast("فعلاً دریافت رتبه‌بندی ممکن نیست.");}
   finally{lbLoading=false;}
 }
 $("rankWeeklyBtn").addEventListener("click",()=>{
@@ -1376,7 +1386,7 @@ function weekInfo(){
 }
 function tickWeek(){const i=weekInfo(),a=$("wlTime"),b=$("wlDate");if(a)a.textContent=i.time;if(b)b.textContent=i.date;}
 tickWeek();setInterval(tickWeek,30000);
-$("refreshRanking").addEventListener("click",loadLeaderboard);
+$("refreshRanking").addEventListener("click",()=>loadLeaderboard(true));
 
 /* ========= پنل مدیریت ========= */
 let adminPlayers=[],adminSelected=null,adminUser="";
