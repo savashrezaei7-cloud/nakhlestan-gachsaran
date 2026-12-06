@@ -345,7 +345,7 @@ async function request(path,options,timeoutMs,tryAll){
 }
 async function api(path,data={},safe=false){
   if(!initData)throw new Error("بازی را از داخل ربات تلگرام باز کنید.");
-  const r=await request(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData,...data})},15000,safe);
+  const r=await request(path,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({initData,...data})},15000,safe);
   let res;
   try{res=await r.json();}catch{throw new Error("پاسخ سرور قابل خواندن نیست.");}
   if(!r.ok||!res.success){
