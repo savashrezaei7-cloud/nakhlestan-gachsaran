@@ -1252,7 +1252,7 @@ function renderRef(){
   const need=refInfo.need||10,c=Math.min(refInfo.count||0,need),locked=!!state.locked;
   $("refBar").style.width=(c/need*100)+"%";
   $("refCount").textContent=fa(c)+" از "+fa(need)+" ارسال امروز";
-  $("refState").textContent=c>=need?"✓ تکمیل شد":locked?"🔒 قفل":"";
+  $("refState").textContent=c>=need?((refInfo.min_opens>0&&(refInfo.opened||0)<refInfo.min_opens)?"⏳ باز شدن لینک: "+fa(refInfo.opened||0)+" از "+fa(refInfo.min_opens):"✓ تکمیل شد"):locked?"🔒 قفل":"";
   $("refLink").textContent=refInfo.link?(currentLink||"با زدن «ارسال» یا «کپی»، برای هر نفر یک لینک تازه ساخته می‌شود."):"لینک دعوت هنوز تنظیم نشده است (BOT_USERNAME)";
   $("missTitle").textContent=locked?"🔓 مأموریت باز شدن بازی":"🎯 مأموریت روزانه";
   $("missSub").textContent=locked?"":"لینک اختصاصی را برای "+fa(need)+" نفر متفاوت بفرست و "+fa(refInfo.reward||1500)+" امتیاز بگیر.";
@@ -1297,7 +1297,7 @@ async function confirmShare(token){
     refInfo=r.ref;refAt=Date.now();
     if(r.state)applyServerState(r.state);
     toast(refInfo.count>=refInfo.need
-      ? "✅ مأموریت کامل شد"+(r.reward?"؛ "+fa(r.reward)+" امتیاز جایزه گرفتی 🎁":"")
+      ? (!r.reward&&refInfo.min_opens>0?"✅ ارسال‌ها ثبت شد؛ جایزه بعد از باز شدن لینک‌ها توسط "+fa(refInfo.min_opens)+" نفر داده می‌شود":"✅ مأموریت کامل شد"+(r.reward?"؛ "+fa(r.reward)+" امتیاز جایزه گرفتی 🎁":""))
       : "✅ ارسال "+fa(refInfo.count)+" از "+fa(refInfo.need)+" ثبت شد؛ برای نفر بعد لینک تازه می‌سازیم");
   }catch(e){
     if(e.code!=="wait")setPending("");
