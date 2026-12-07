@@ -39,7 +39,7 @@ header{padding:10px 13px 12px;background:linear-gradient(#1b3325,#14251b);border
 .lvbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6fb55a,#e8c77d,#fff1b0);box-shadow:0 0 10px #e8c77d88;transition:width .5s}
 .lvtext{text-align:center;font-size:10px;color:var(--muted);margin-top:3px;direction:ltr}
 .badges{display:flex;gap:6px;margin-top:8px;justify-content:center;flex-wrap:wrap}
-.badge{padding:3px 10px;border-radius:99px;background:#ffffff0d;border:1px solid #e8c77d40;color:#f1e6c4;font-size:10px;font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:2px;padding:3px 10px;border-radius:99px;background:#ffffff0d;border:1px solid #e8c77d40;color:#f1e6c4;font-size:10px;font-weight:700}
 /* تب‌های اصلی: همیشه ثابت در پایین صفحه، مستقل از اسکرول */
 .topnav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(620px,100%);z-index:50;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(#14251bf2,#0d1710fa);border-top:1px solid #e8c77d40;box-shadow:0 -8px 24px #0006;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .topnav.has-admin{grid-template-columns:repeat(5,1fr)}
@@ -151,11 +151,6 @@ canvas{width:100%;height:100%;display:block}
 <header>
   <div class="titlebox"><div class="brand">🌴 نخلستان ماهان گچساران 🌴</div><div class="tag">از خاک گچساران تا سفره جهان</div></div>
   <div class="tag" id="buildInfo" style="text-align:center;margin-top:4px">در حال اتصال...</div>
-  <div class="stats">
-    <div class="stat"><svg class="coin" viewBox="0 0 24 24" width="13" height="13"><circle cx="12" cy="12" r="10" fill="#e8c77d" stroke="#b8902f" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#b8902f" stroke-width="1.6"/></svg> سکه<b id="coins">۵۰۰</b></div>
-    <div class="stat">⭐ امتیاز<b id="score">۰</b></div>
-    <div class="stat">🌴 نخل<b id="trees">۰</b></div>
-  </div>
   <div class="titlecard" id="titleCard"><div id="trophy"></div><div class="tc"><div class="tc1" id="tcName">ROOKIE</div><div class="tc2" id="tcLevel">LEVEL 1</div></div></div>
   <div class="lvbar" title="پیشرفت سطح"><i id="lvfill"></i></div>
   <div class="lvtext" id="lvtext"></div>
@@ -214,6 +209,7 @@ canvas{width:100%;height:100%;display:block}
   </div>
   <div class="panel">
     <div class="row"><span>🎯 امتیاز امروز از دویدن</span><b id="runDay">۰</b></div>
+    <div class="row" style="margin-top:7px"><span>🔁 دورهای امروز</span><b id="runRuns">۰ از ۵</b></div>
     <div class="row" style="margin-top:7px"><span>🏅 بهترین دور</span><b id="runBest">۰</b></div>
     <div class="row" style="margin-top:7px"><span>🌴 کل خرماها / مجول</span><b id="runTotal">۰ / ۰</b></div>
     <div class="bar"><i id="runLvFill"></i></div>
@@ -460,10 +456,17 @@ function trophySVG(t){
 }
 let trophyShown=-1,badgeKey="";
 function renderBadges(){
-  const items=[["🏆","امتیاز کلی",Math.round(state.all_time_score||0)],["🌴","نخل",Math.round(state.trees||0)],["🏅","رکورد دونده",Math.round(runnerStats.best_score||0)]];
+  const items=[["⭐","امتیاز",Math.round(state.score||0)],["🪙","سکه",Math.round(state.coins||0)],["🌴","نخل",Math.round(state.trees||0)],["🏅","رکورد دونده",Math.round(runnerStats.best_score||0)]];
   const key=items.map(i=>i[2]).join("|");if(key===badgeKey)return;badgeKey=key;
   const box=$("badges");box.textContent="";
-  items.forEach(i=>{const b=document.createElement("span");b.className="badge";b.textContent=i[0]+" "+i[1]+": "+fa(i[2]);box.appendChild(b);});
+  const COIN='<svg class="coin" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><defs><linearGradient id="coinG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="1" stop-color="#d9a93a"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#coinG)" stroke="#a37a1c" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#a37a1c" stroke-width="1.3"/><path d="M12 8.2v7.6M9.8 10.2h3.6a1.5 1.5 0 0 1 0 3H9.8" fill="none" stroke="#a37a1c" stroke-width="1.3" stroke-linecap="round"/></svg>';
+  items.forEach(i=>{
+    const b=document.createElement("span");b.className="badge";
+    const ic=document.createElement("span");
+    if(i[0]==="🪙")ic.innerHTML=COIN;else ic.textContent=i[0];   // ایموجی سکه روی گوشی‌های قدیمی نمایش داده نمی‌شود؛ SVG ثابت جایگزین است
+    const tx=document.createElement("span");tx.textContent=" "+i[1]+": "+fa(i[2]);
+    b.append(ic,tx);box.appendChild(b);
+  });
 }
 function renderTitleCard(){
   const idx=rankIndex(state.level),R=RANKS[idx];
@@ -758,10 +761,6 @@ function getNeeds(){
 const BUY_KEYS={buy_water:"water",buy_fertilizer:"fertilizer",buy_seedling:"seedling"};
 
 function ui(){
-  $("coins").textContent=fa(Math.round(state.coins));
-  $("score").textContent=fa(Math.round(state.score));
-  
-  $("trees").textContent=fa(Math.round(state.trees));
   $("lvfill").style.width=Math.min(100,state.xp/Math.max(1,state.xp_need)*100)+"%";
   $("lvtext").textContent="XP "+fa(Math.round(state.xp))+" / "+fa(Math.round(state.xp_need));
   renderTitleCard();renderBadges();
@@ -797,7 +796,7 @@ function ui(){
   document.querySelectorAll("[data-buy]").forEach(b=>b.classList.toggle("pulse",needs.some(n=>n.key===BUY_KEYS[b.dataset.buy])));
   $("buildInfo").textContent=(connecting||booting)?"در حال اتصال...":!serverReady?"اتصال برقرار نیست":(isAdmin?"ادمین ✓":"");
   $("sceneLabel").textContent=titles[getSceneStage()]||titles.land;
-  if(typeof R!=="undefined"&&!R.running&&!R.busySend)$("runStart").disabled=!serverReady||!!state.locked;
+  if(typeof R!=="undefined"&&!R.running&&!R.busySend)$("runStart").disabled=!serverReady||!!state.locked||runLimitHit();
   renderRef();renderBonus();
 }
 
@@ -868,15 +867,23 @@ function hardMul(){const s=Number(state.score)||0;return 1+Math.min(.2,s/100000*
 function speedAt(d){const l=speedLv(d),v=l<=5?[13,17,21,25,29][l-1]:Math.min(52,29+4*(l-5));return Math.min(54,v*hardMul());}
 function jumpTFor(v){return v<=27?.72:Math.max(.4,.72*Math.pow(27/v,.4));}
 function mod(a,b){return((a%b)+b)%b;}
+function runLimit(){return Number(runnerStats.daily_limit)||5;}
+function runsToday(){return runnerStats.day===tehranDay()?(Number(runnerStats.day_runs)||0):0;}
+function runLimitHit(){return runsToday()>=runLimit();}
 function runLevel(){const p=(runnerStats.total_dates||0)+20*(runnerStats.total_majool||0);return 1+Math.floor(Math.sqrt(p/60));}
 function renderRunnerInfo(){
   const lv=runLevel(),p=(runnerStats.total_dates||0)+20*(runnerStats.total_majool||0),a=60*(lv-1)*(lv-1),b=60*lv*lv;
   $("runInfo").textContent="سطح دونده "+fa(lv);
-  $("runDay").textContent=fa(runnerStats.day_score||0)+" (نامحدود)";
+  $("runDay").textContent=fa(runnerStats.day_score||0);
+  const lim=runLimit(),runs=runsToday();
+  $("runRuns").textContent=fa(Math.min(runs,lim))+" از "+fa(lim);
   $("runBest").textContent=fa(runnerStats.best_score||0);
   $("runTotal").textContent=fa(runnerStats.total_dates||0)+" / "+fa(runnerStats.total_majool||0);
   $("runLvFill").style.width=Math.max(0,Math.min(100,(p-a)/(b-a)*100))+"%";
-  $("runStart").disabled=!serverReady||!!state.locked;
+  $("runStart").disabled=!serverReady||!!state.locked||runLimitHit();
+  const rsb=$("runStart");
+  if(runLimitHit())rsb.textContent="⛔ دورهای امروز تمام شد";
+  else if(rsb.textContent.startsWith("⛔"))rsb.textContent=R.hi>0?"▶ دور دوباره":"▶ شروع";
   renderBadges();
 }
 
@@ -896,6 +903,7 @@ function runJump(){
 
 async function startRun(){
   if(R.running||R.busySend||!serverReady)return;
+  if(runLimitHit()){toast("سقف "+fa(runLimit())+" دور در روز تمام شده است؛ فردا دوباره بازی کن.");renderRunnerInfo();return;}
   if(state.locked){toast("🔒 اول مأموریت باز شدن بازی را انجام بده");openTab("missions");return;}
   $("runStart").disabled=true;
   try{
@@ -904,6 +912,7 @@ async function startRun(){
   }catch(e){
     toast(e.message);$("runStart").disabled=false;
     if(e.code==="locked"){state.locked=true;ui();openTab("missions");}
+    if(e.code==="limit"){runnerStats={...runnerStats,day:tehranDay(),day_runs:runLimit()};renderRunnerInfo();}
     return;
   }
   Object.assign(R,{running:true,over:false,dist:0,speed:12,dates:0,majool:0,jumpT:-1,buf:0,boost:0,objs:[],nextM:14,prevM:null,last:"",t0:performance.now(),flash:0,base:12,lvl:0,stars:0});
@@ -1225,7 +1234,7 @@ async function endRun(){
   }catch(e){
     $("runText").innerHTML=head+"<br>"+e.message;
   }finally{
-    R.busySend=false;$("runStart").textContent="▶ دور دوباره";$("runStart").disabled=!serverReady||!!state.locked;
+    R.busySend=false;$("runStart").textContent="▶ دور دوباره";renderRunnerInfo();
   }
 }
 $("runStart").addEventListener("click",startRun);
@@ -1478,7 +1487,7 @@ function setAdmin(v){
 }
 function fmtDate(v){
   if(!v)return "—";
-  try{const d=new Date(String(v).replace(" ","T")+"Z");return isNaN(d)?String(v):d.toLocaleString("fa-IR");}catch{return String(v);}
+  try{const s=String(v),d=new Date(s.includes("T")?s:s.replace(" ","T")+"Z");return isNaN(d)?s:d.toLocaleString("fa-IR");}catch{return String(v);}
 }
 function displayName(p){return [p.first_name,p.last_name].filter(Boolean).join(" ")||p.username||("کاربر "+p.telegram_id);}
 function addKV(box,a,b){const r=document.createElement("div");r.className="kv";const x=document.createElement("span");x.textContent=a;const y=document.createElement("span");y.textContent=b;r.append(x,y);box.appendChild(r);}
@@ -1491,7 +1500,7 @@ function renderAdminList(){
     const rk=document.createElement("span");rk.className="leader-rank";rk.textContent=i<3?["🥇","🥈","🥉"][i]:fa(i+1);
     const who=document.createElement("div");who.className="who";
     const nm=document.createElement("b");nm.textContent=displayName(p);
-    const sub=document.createElement("small");sub.textContent=(p.username?"@"+p.username+" · ":"")+"ID: "+p.telegram_id;
+    const sub=document.createElement("small");sub.textContent=(p.username?"@"+p.username+" · ":"")+"ID: "+p.telegram_id+" · "+(p.online?"🟢 آنلاین":"⚪ "+fmtDate(p.last_active));
     who.append(nm,sub);
     const sc=document.createElement("span");sc.className="leader-score";sc.textContent=num(p.total_score)+" امتیاز";
     row.append(rk,who,sc);row.addEventListener("click",()=>openAdminPlayer(p.telegram_id));list.appendChild(row);
@@ -1512,7 +1521,7 @@ async function openAdminPlayer(id){
     addKV(info,"شناسه تلگرام",adminSelected);
     addKV(info,"نام‌کاربری",p.username?"@"+p.username:"ندارد");
     addKV(info,"امتیاز هفتگی",num(p.total_score));
-    addKV(info,"آخرین ورود",fmtDate(p.last_seen));
+    addKV(info,"وضعیت",r.online?"🟢 آنلاین":"⚪ آخرین فعالیت: "+fmtDate(r.last_active));
     addKV(info,"سطح",num(s.level)+" ("+levelTitle(s.level)+")");
     addKV(info,"قفل بازی",s.locked?"قفل 🔒":"باز 🔓");
     addKV(info,"سکه",num(s.coins));
