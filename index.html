@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14251b">
-<title>نخلستان ماهان گچساران</title>
+<title>نخلسَتان ماهان گچساران</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -102,7 +102,7 @@ canvas{width:100%;height:100%;display:block}
 .needs{display:none;margin-top:7px;padding:8px 10px;border-radius:10px;background:#7a2e2e55;border:1px solid #e0786a88;color:#ffd9d2;font-size:11px;line-height:1.9;text-align:center}
 .needs.show{display:block}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:radial-gradient(circle at 50% 40%,#10241acc,#050c08ee);text-align:center;padding:14px;font-size:12px;line-height:1.9;z-index:3}
-.overlay h2{margin:0;font-size:19px;color:var(--gold);text-shadow:0 0 14px #e8c77d66}
+.overlay h2{display:none}
 .overlay .primary{padding:11px 30px;font-size:14px;box-shadow:0 0 18px #e8c77d55}
 .xbadge{display:inline-block;padding:3px 14px;border-radius:99px;background:linear-gradient(90deg,#ff3b2e,#ff9f1c);color:#fff;font-weight:900;font-size:11px;letter-spacing:2px;font-family:Georgia,serif;animation:xp 1.4s ease-in-out infinite;box-shadow:0 0 14px #ff5a2e88}
 @keyframes xp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
@@ -217,26 +217,21 @@ canvas{width:100%;height:100%;display:block}
 </section>
 
 <section class="view" id="view-runner">
-  <div class="farmhead"><strong>🏃 باغبان دونده <span class="xbadge" style="font-size:9px;padding:1px 8px">EXTREME</span></strong><div class="fh-end"><span id="runInfo">سطح ۱</span><button class="sndbtn" id="sndBtn" type="button" aria-label="صدا">🔊</button></div></div>
+  <div class="farmhead"><strong>🏃 باغبان دونده</strong><button class="sndbtn" id="sndBtn" type="button" aria-label="صدا">🔊</button></div>
   <div id="runScene">
     <canvas id="runCanvas"></canvas>
     <button class="jumpbtn" id="jumpBtn" type="button">⬆ پرش</button>
     <div class="overlay" id="runOverlay">
-      <span class="xbadge">EXTREME MODE · حالت فوق‌سخت</span>
       <h2 id="runTitle">باغبان دونده</h2>
-      <div id="runText">ضربه روی صفحه یا دکمهٔ پرش · از موانع زمینی بپر، زیر پرنده‌ها نپر!<br>🟤 خرما ۱ امتیاز · ⭐ مجول ۲۰ امتیاز و سرعت بیشتر<br>⚡ هر چه جلوتر بروی سریع‌تر و سخت‌تر می‌شود · هر ۵۰۰ متر یک ستاره<br>🏁 در ۱۰۰۰، ۲۰۰۰، ۳۰۰۰ ... متر جایزهٔ ویژه می‌گیری · تعداد دور نامحدود است</div>
+      <div id="runText"></div>
       <div class="brk hidden" id="runBrk"></div>
       <button class="primary" id="runStart" disabled>▶ شروع</button>
     </div>
   </div>
   <div class="panel">
-    <div class="row"><span>🎯 امتیاز امروز از دویدن</span><b id="runDay">۰</b></div>
-    <div class="row" style="margin-top:7px"><span>🔁 دورهای امروز (فقط آمار)</span><b id="runRuns">۰</b></div>
-    <div class="row" style="margin-top:7px"><span>🏅 بهترین امتیاز یک دور</span><b id="runBest">۰</b></div>
-    <div class="row" style="margin-top:7px"><span>📏 بیشترین مسافت</span><b id="runBestDist">۰ متر</b></div>
-    <div class="row" style="margin-top:7px"><span>🌴 کل خرماها / مجول</span><b id="runTotal">۰ / ۰</b></div>
-    <div class="bar"><i id="runLvFill"></i></div>
-    <p class="muted" style="margin:6px 0 0">امتیاز دویدن به همان امتیاز کل بازی اضافه می‌شود و در رتبه‌بندی حساب می‌شود. نتیجهٔ هر دور توسط سرور بازبینی می‌شود.</p>
+    <div class="row"><span>📏 مسافت</span><b id="runBestDist">۰ متر</b></div>
+    <div class="row" style="margin-top:7px"><span>⭐ امتیاز</span><b id="runDay">۰</b></div>
+    <div class="row" style="margin-top:7px"><span>🌴 خرما</span><b id="runTotal">۰</b></div>
   </div>
 </section>
 
@@ -1031,7 +1026,7 @@ const ENVS=[
   {n:"شفق قطبی",sky:["#07122e","#2a6a8f"],hill:"#1d4a63",hill2:"#14344a",gr:"#6f8f93",gr2:"#4c6a70",tree:"#1c5a56",sun:"#e8f6ff",body:"moon"}
 ];
 const ENV_LEN=500;
-const R={running:false,busySend:false,token:"",sim:null,jumps:[],lastJ:-3,want:false,acc:0,cd:0,pd:0,pm:0,msI:0,stars:0,scroll:0,hi:0,flash:0,shake:0,banner:null,envIdx:-1,maxTicks:26900,hold:0};
+const R={running:false,busySend:false,token:"",sim:null,jumps:[],lastJ:-3,want:false,acc:0,cd:0,pd:0,pm:0,msI:0,stars:0,scroll:0,hi:0,flash:0,shake:0,envIdx:-1,maxTicks:26900,hold:0};
 const IDLE=newRun(1);
 const rc=$("runCanvas");let rx=rc.getContext("2d"),RW=0,RH=0,RDPR=1;
 let LS=1,LGY=0,LPX=0,RB=false;
@@ -1050,16 +1045,11 @@ function tehranDay(){return new Date(Date.now()+12600000).toISOString().slice(0,
 function runsToday(){return runnerStats.day===tehranDay()?(Number(runnerStats.day_runs)||0):0;}
 function runLevel(){const p=(runnerStats.total_dates||0)+20*(runnerStats.total_majool||0);return 1+Math.floor(Math.sqrt(p/60));}
 function renderRunnerInfo(){
-  const lv=runLevel(),p=(runnerStats.total_dates||0)+20*(runnerStats.total_majool||0),a=60*(lv-1)*(lv-1),b=60*lv*lv;
-  $("runInfo").textContent="سطح دونده "+fa(lv);
+  R.hi=Number(runnerStats.best_distance)||0;
   $("runDay").textContent=fa(runnerStats.day===tehranDay()?(runnerStats.day_score||0):0);
-  $("runRuns").textContent=fa(runsToday())+" دور";
-  $("runBest").textContent=fa(runnerStats.best_score||0);
   $("runBestDist").textContent=fa(runnerStats.best_distance||0)+" متر";
-  $("runTotal").textContent=fa(runnerStats.total_dates||0)+" / "+fa(runnerStats.total_majool||0);
-  $("runLvFill").style.width=Math.max(0,Math.min(100,(p-a)/(b-a)*100))+"%";
+  $("runTotal").textContent=fa((Number(runnerStats.total_dates)||0)+(Number(runnerStats.total_majool)||0));
   if(!R.running&&!R.busySend)$("runStart").disabled=!serverReady||!!state.locked;
-  renderBadges();
 }
 
 function hx(c){return[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];}
@@ -1074,7 +1064,6 @@ function mod(a,b){return((a%b)+b)%b;}
 /* ---------- ذرات و افکت‌ها ---------- */
 function addP(x,y,vx,vy,life,col,size,txt){if(PT.length>=PMAX&&!txt)return;PT.push({x,y,vx,vy,life,max:life,col,size,txt});}
 function burst(x,y,col,n){for(let i=0;i<(LOWQ?Math.ceil(n/2):n);i++){const a=Math.random()*6.283,sp=60+Math.random()*160;addP(x,y,Math.cos(a)*sp,Math.sin(a)*sp-40,.5+Math.random()*.4,col,2+Math.random()*3);}}
-function pop(text,x,y,col){PT.push({x,y,vx:0,vy:-55,life:.9,max:.9,col,size:15,txt:text});}
 function drawParticles(c,dt){
   for(let i=PT.length-1;i>=0;i--){
     const p=PT[i];p.life-=dt;if(p.life<=0){PT.splice(i,1);continue;}
@@ -1085,7 +1074,6 @@ function drawParticles(c,dt){
   }
   c.globalAlpha=1;
 }
-function setBanner(text,col,sub){R.banner={text,col,sub:sub||"",t:2.2};}
 
 /* ---------- ورودی ---------- */
 function runJump(){if(!R.running||R.cd>0||!R.sim)return;R.want=true;}
@@ -1106,7 +1094,7 @@ async function startRun(){
   R.token=res.token;
   R.maxTicks=Math.min(Number(res.max_ticks)||RUN_MAX_TICKS,RUN_MAX_TICKS)-40;
   R.sim=newRun(seed>>>0);R.jumps=[];R.lastJ=-RUN_MIN_JUMP_GAP;R.want=false;R.acc=0;R.cd=1.3;
-  R.pd=0;R.pm=0;R.msI=0;R.stars=0;R.scroll=0;R.flash=0;R.shake=0;R.banner=null;R.envIdx=0;
+  R.pd=0;R.pm=0;R.msI=0;R.stars=0;R.scroll=0;R.flash=0;R.shake=0;R.envIdx=0;
   PT.length=0;R.running=true;
   $("runOverlay").classList.add("hidden");$("runBrk").classList.add("hidden");
 }
@@ -1130,15 +1118,15 @@ function runFrame(dt){
   R.scroll+=(sim.dist-d0)*ppm0;
   /* رویدادهای تصویری/صوتی (فقط نمایشی؛ امتیاز واقعی را سرور حساب می‌کند) */
   const pxp=LPX,py=LGY-simJumpH(sim)*LS-30*LS;
-  if(sim.dates>R.pd){const k=sim.dates-R.pd;R.pd=sim.dates;pop("+"+fa(k),pxp+18*LS,py-12*LS,"#ffd9a0");burst(pxp+8*LS,py,"#e3955a",6);SFX.date();}
-  if(sim.majool>R.pm){R.pm=sim.majool;pop("+۲۰ ✦",pxp+18*LS,py-26*LS,"#ffe27a");burst(pxp,py,"#ffd54a",22);R.flash=Math.max(R.flash,1);R.shake=Math.max(R.shake,.45);SFX.majool();}
+  if(sim.dates>R.pd){const k=sim.dates-R.pd;R.pd=sim.dates;burst(pxp+8*LS,py,"#e3955a",6);SFX.date();}
+  if(sim.majool>R.pm){R.pm=sim.majool;burst(pxp,py,"#ffd54a",22);R.flash=Math.max(R.flash,1);R.shake=Math.max(R.shake,.45);SFX.majool();}
   while(R.msI<MS_LIST.length&&sim.dist>=MS_LIST[R.msI][0]){
-    setBanner("🏁 "+fa(MS_LIST[R.msI][0])+" متر!","#ffd54a","+"+fa(MS_LIST[R.msI][1])+" امتیاز دستاورد");burst(RW/2,RH*.3,"#ffd54a",30);SFX.mile();R.msI++;
+    burst(RW/2,RH*.3,"#ffd54a",30);SFX.mile();R.msI++;
   }
   const st=Math.floor(sim.dist/500);
-  if(st>R.stars){R.stars=st;if(!(R.banner&&R.banner.t>1.2))setBanner("⭐ ستارهٔ "+fa(st),"#fff3b0","هر ۵۰۰ متر ۵۰ امتیاز");SFX.mile();}
+  if(st>R.stars){R.stars=st;SFX.mile();}
   const ei=Math.floor(sim.dist/ENV_LEN);
-  if(ei!==R.envIdx){R.envIdx=ei;if(ei>0&&!(R.banner&&R.banner.t>1.2))setBanner("🌍 "+ENVS[ei%ENVS.length].n,"#bfe6ff","");}
+  if(ei!==R.envIdx){R.envIdx=ei;}
   runDraw(dt,false);
   if(dead){R.flash=2;R.shake=1;SFX.die();endRun(true);return;}
   if(sim.tick>=R.maxTicks||R.jumps.length>=RUN_MAX_JUMPS-100)endRun(false);
@@ -1265,7 +1253,6 @@ function drawGardener(x,gy,jh,S,idle){
   k.fillStyle="#c0402f";k.fillRect(x-7*S,y-58*S,16*S,2.4*S);
 }
 
-const SPEED_NAMES=["گرم‌کردن","سریع","فوق‌سریع","جنون","EXTREME","افسانه‌ای"];
 function runDraw(dt,idle){
   if(!RW)return;layout();
   const sim=R.sim||IDLE,c=rx,S=LS,gy=LGY,px=LPX,d=sim.dist,env=envAt(d);
@@ -1371,53 +1358,25 @@ function runDraw(dt,idle){
   }
   drawParticles(c,dt);
   c.restore();
-  /* ---------- HUD ---------- */
+  /* ---------- HUD: فقط مسافت، امتیاز و خرما ---------- */
   const fnt="Vazirmatn,Tahoma,sans-serif";
   c.shadowColor="#000a";c.shadowBlur=5;c.textBaseline="alphabetic";
-  const stN=Math.floor(d/500),cols=["#ffffff","#ffd54a","#ff9f43","#ff6b9d","#b388ff","#4de1ff"];
-  c.fillStyle=cols[Math.min(stN,cols.length-1)];c.textAlign="left";c.font="900 "+Math.round(Math.max(18,22*S+4))+"px "+fnt;
-  c.fillText(fa(Math.floor(d))+" م",10,26);
-  c.font="700 11px "+fnt;c.fillStyle="#fff";
-  if(stN>0)c.fillText((stN>5?"⭐×"+fa(stN):"⭐".repeat(stN)),10,42);
-  if(R.hi>0){c.fillStyle="#ffe9a8";c.fillText("🏅 رکورد "+fa(R.hi)+" م",10,stN>0?58:42);}
-  c.textAlign="right";c.fillStyle="#fff";c.font="800 13px "+fnt;
-  c.fillText("🟤 "+fa(sim.dates)+"   ⭐ "+fa(sim.majool),RW-10,22);
-  const kmh=Math.round(v*3.6),lvName=SPEED_NAMES[Math.min(SPEED_NAMES.length-1,Math.floor(vr*SPEED_NAMES.length))];
-  c.fillStyle=vr>.6?"#ff7a5c":"#e8c77d";c.font="800 12px "+fnt;
-  c.fillText("⚡ "+fa(kmh)+" کم/س · "+lvName,RW-10,40);
-  c.shadowBlur=0;
-  c.fillStyle="#00000055";c.fillRect(RW-130,48,120,5);
-  const sg=c.createLinearGradient(RW-130,0,RW-10,0);sg.addColorStop(0,"#6fe08a");sg.addColorStop(.6,"#ffd54a");sg.addColorStop(1,"#ff3b2e");
-  c.fillStyle=sg;c.fillRect(RW-130,48,120*Math.max(.03,vr),5);
-  if(sim.boost>0){c.fillStyle="#e8c77d";c.fillRect(10,RH>300?66:62,(RW-20)*sim.boost/SIM_BOOST,4);}
-  /* بنر */
-  if(R.banner){
-    const b=R.banner;b.t-=dt;
-    if(b.t<=0)R.banner=null;
-    else{
-      const k=Math.min(1,b.t/.5,(2.2-b.t)/.25),sc=.8+.2*Math.min(1,(2.2-b.t)*6);
-      c.save();c.translate(RW/2,RH*.3);c.scale(sc,sc);c.globalAlpha=Math.max(0,k);c.textAlign="center";
-      c.shadowColor="#000c";c.shadowBlur=10;c.fillStyle=b.col;c.font="900 26px "+fnt;c.fillText(b.text,0,0);
-      if(b.sub){c.font="700 13px "+fnt;c.fillStyle="#fff";c.fillText(b.sub,0,22);}
-      c.restore();
-    }
-  }
-  /* شمارش معکوس */
-  if(R.running&&R.cd>0){
-    const n=Math.ceil(R.cd/.45),fr=(R.cd%.45)/.45;
-    c.save();c.textAlign="center";c.globalAlpha=.55+.45*fr;c.fillStyle="#fff";c.shadowColor="#000";c.shadowBlur=12;
-    c.font="900 "+Math.round(44+30*fr)+"px "+fnt;c.fillText(n>=3?"آماده":n===2?"۲":"برو!",RW/2,RH*.46);c.restore();
-  }
+  const meters=Math.floor(d);
+  let milestonePoints=0;
+  for(const [m,p] of MS_LIST)if(meters>=m)milestonePoints+=p;
+  const recordBonus=R.hi>0&&meters>=R.hi+50?150:0;
+  const liveScore=sim.dates+sim.majool*20+Math.floor(meters/500)*50+milestonePoints+recordBonus;
+  const totalDates=sim.dates+sim.majool;
+  c.font="900 13px "+fnt;c.fillStyle="#fff";c.textAlign="left";
+  c.fillText("مسافت: "+fa(meters)+" متر",10,25);
+  c.textAlign="center";c.fillStyle="#ffe29a";
+  c.fillText("امتیاز: "+fa(liveScore),RW/2,25);
+  c.textAlign="right";c.fillStyle="#fff";
+  c.fillText("خرما: "+fa(totalDates),RW-10,25);
   if(R.flash>0){c.fillStyle=R.flash>1?"#ff3b3b55":"#fff3";if(R.flash>1||Math.random()<.5)c.fillRect(0,0,RW,RH);R.flash=Math.max(0,R.flash-dt*4);}
 }
 
 /* ---------- پایان دور ---------- */
-function countUp(el,to,suffix,dur){
-  const t0=performance.now();
-  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fa(Math.round(to*e))+(suffix||"");if(k<1)requestAnimationFrame(step);};
-  requestAnimationFrame(step);
-}
-function kvRow(a,b){return'<div class="kv"><span>'+a+'</span><span>'+b+'</span></div>';}
 async function endRun(dead){
   if(!R.running)return;
   R.running=false;
@@ -1425,15 +1384,19 @@ async function endRun(dead){
   const ticks=dead?s.tick+1:s.tick;
   R.want=false;
   if(R.cd>0||ticks<RUN_MIN_TICKS){
-    $("runOverlay").classList.remove("hidden");$("runTitle").textContent="باغبان دونده";
-    $("runText").innerHTML="دور خیلی کوتاه بود و ثبت نشد.";$("runBrk").classList.add("hidden");
-    $("runStart").textContent="▶ دور دوباره";R.cd=0;ui();return;
+    $("runOverlay").classList.remove("hidden");$("runTitle").textContent="";
+    $("runText").innerHTML="مسافت: "+fa(Math.floor(s.dist))+" متر · امتیاز: ۰ · خرما: "+fa(s.dates+s.majool);$("runBrk").classList.add("hidden");
+    $("runStart").textContent="▶ دوباره";R.cd=0;ui();return;
   }
   R.busySend=true;
   const dist=Math.floor(s.dist);
+  let previewMilestone=0;
+  for(const [m,p] of MS_LIST)if(dist>=m)previewMilestone+=p;
+  const previewRecord=R.hi>0&&dist>=R.hi+50?150:0;
+  const previewScore=s.dates+s.majool*20+Math.floor(dist/500)*50+previewMilestone+previewRecord;
   $("runOverlay").classList.remove("hidden");
-  $("runTitle").textContent=dead?"💥 پایان دور":"⏱ پایان دور";
-  $("runText").innerHTML="🟤 "+fa(s.dates)+" خرما · ⭐ "+fa(s.majool)+" مجول · "+fa(dist)+" متر<br>در حال ثبت و بازبینی نتیجه...";
+  $("runTitle").textContent="";
+  $("runText").innerHTML="مسافت: "+fa(dist)+" متر · امتیاز: "+fa(previewScore)+" · خرما: "+fa(s.dates+s.majool);
   $("runBrk").classList.add("hidden");$("runStart").disabled=true;
   let res=null,err=null;
   for(let a=0;a<4;a++){
@@ -1447,28 +1410,19 @@ async function endRun(dead){
       R.hi=Math.max(R.hi,Number(res.distance)||0,Number(runnerStats.best_distance)||0);
       renderRunnerInfo();
       const bd=res.breakdown||{},cr=Number(res.credited)||0,dm=Number(res.distance)||0;
-      $("runTitle").textContent=res.record?"🏆 رکورد جدید!":(dead?"💥 پایان دور":"⏱ پایان دور");
-      $("runText").innerHTML=(res.record?'<div class="rec">رکورد مسافت شکسته شد!</div>':"")+'<b style="font-size:17px" id="rDist">۰ متر</b>';
-      countUp($("rDist"),dm," متر",700);
-      let h="";
-      h+=kvRow("🟤 خرما",fa(bd.dates||0)+" امتیاز");
-      if(bd.majool)h+=kvRow("⭐ مجول × "+fa(bd.majool),fa(bd.majool_points||0)+" امتیاز");
-      if(bd.stars)h+=kvRow("🌟 ستاره‌ها ("+fa(res.stars||0)+")",fa(bd.stars)+" امتیاز");
-      if(bd.milestones)h+=kvRow("🏁 دستاورد مسافت",fa(bd.milestones)+" امتیاز");
-      if(bd.record)h+=kvRow("🏆 پاداش رکورد",fa(bd.record)+" امتیاز");
-      h+='<div class="tot"><span>مجموع</span><span id="rTot">۰</span></div>';
-      const bx=$("runBrk");bx.innerHTML=h;bx.classList.remove("hidden");
-      countUp($("rTot"),cr," امتیاز",900);
+      $("runTitle").textContent="";
+      $("runText").innerHTML="مسافت: "+fa(dm)+" متر · امتیاز: "+fa(cr)+" · خرما: "+fa((bd.dates||0)+(bd.majool||0));
+      $("runBrk").classList.add("hidden");
       if(res.record||bd.milestones){SFX.mile();}else if(cr>0){SFX.date();}
       if(cr>0)setTimeout(()=>{for(let i=0;i<8;i++)SFX.tone(1000+i*80,.04,"square",.012,0,i*.06);},250);
     }else{
       if(err&&err.status===409){
-        $("runText").innerHTML=fa(dist)+" متر<br>این دور قبلاً ثبت شده است.";
+        $("runText").innerHTML="مسافت: "+fa(dist)+" متر · امتیاز: ۰ · خرما: "+fa(s.dates+s.majool);
         try{const r2=await api("/api/state",{},true);if(r2.state)applyServerState(r2.state);}catch{}
-      }else $("runText").innerHTML=fa(dist)+" متر<br>"+(err?err.message:"ثبت نشد");
+      }else $("runText").innerHTML="مسافت: "+fa(dist)+" متر · امتیاز: ۰ · خرما: "+fa(s.dates+s.majool);
     }
   }finally{
-    R.busySend=false;$("runStart").textContent="▶ دور دوباره";ui();renderRunnerInfo();
+    R.busySend=false;$("runStart").textContent="▶ دوباره";ui();renderRunnerInfo();
   }
 }
 $("runStart").addEventListener("click",startRun);
