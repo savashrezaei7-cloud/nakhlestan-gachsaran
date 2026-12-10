@@ -101,9 +101,9 @@ canvas{width:100%;height:100%;display:block}
 .coin{vertical-align:-2px;margin-inline-end:2px}
 .needs{display:none;margin-top:7px;padding:8px 10px;border-radius:10px;background:#7a2e2e55;border:1px solid #e0786a88;color:#ffd9d2;font-size:11px;line-height:1.9;text-align:center}
 .needs.show{display:block}
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:radial-gradient(circle at 50% 40%,#10241acc,#050c08ee);text-align:center;padding:14px;font-size:12px;line-height:1.9;z-index:3}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 40%,#10241a99,#050c08cc);text-align:center;padding:14px;font-size:20px;font-weight:900;line-height:1.9;z-index:3;direction:ltr}
 .overlay h2{display:none}
-.overlay .primary{padding:11px 30px;font-size:14px;box-shadow:0 0 18px #e8c77d55}
+.overlay .primary{padding:12px 38px;font-size:22px;box-shadow:0 0 18px #e8c77d55}
 .xbadge{display:inline-block;padding:3px 14px;border-radius:99px;background:linear-gradient(90deg,#ff3b2e,#ff9f1c);color:#fff;font-weight:900;font-size:11px;letter-spacing:2px;font-family:Georgia,serif;animation:xp 1.4s ease-in-out infinite;box-shadow:0 0 14px #ff5a2e88}
 @keyframes xp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .brk{width:100%;max-width:300px;margin:0 auto;font-size:12px}
@@ -122,7 +122,7 @@ canvas{width:100%;height:100%;display:block}
 @keyframes st{0%,92%{opacity:1}100%{opacity:0}}
 .wkt{text-align:center}.wk1{font-size:11px;color:var(--muted)}.wk2{font-size:19px;font-weight:900;color:var(--gold);margin:2px 0}.wk3{font-size:11px;color:#dfe8df}
 .hidden{display:none!important}
-.jumpbtn{position:absolute;left:10px;right:10px;bottom:8px;height:56px;border:0;border-radius:18px;background:linear-gradient(145deg,#f7d97f,#d9a93a);color:#2a2417;font-weight:900;font-size:18px;box-shadow:0 4px 0 #8f6a1c,0 6px 14px #0005;opacity:.9;font-family:inherit;touch-action:none;z-index:2}
+.jumpbtn{position:absolute;left:10px;right:10px;bottom:8px;height:56px;border:0;border-radius:18px;background:linear-gradient(145deg,#f7d97f,#d9a93a);color:#2a2417;font-weight:900;font-size:26px;box-shadow:0 4px 0 #8f6a1c,0 6px 14px #0005;opacity:.9;font-family:inherit;touch-action:none;z-index:2}
 .jumpbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8f6a1c}
 .lockbox{border-color:#e0786a88;background:linear-gradient(145deg,#3a2424,#1f1717)}
 .share-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -217,21 +217,21 @@ canvas{width:100%;height:100%;display:block}
 </section>
 
 <section class="view" id="view-runner">
-  <div class="farmhead"><strong>🏃 باغبان دونده</strong><button class="sndbtn" id="sndBtn" type="button" aria-label="صدا">🔊</button></div>
+  <div class="farmhead"><strong>🏃</strong><button class="sndbtn" id="sndBtn" type="button" aria-label="صدا">🔊</button></div>
   <div id="runScene">
     <canvas id="runCanvas"></canvas>
-    <button class="jumpbtn" id="jumpBtn" type="button">⬆ پرش</button>
-    <div class="overlay" id="runOverlay">
-      <h2 id="runTitle">باغبان دونده</h2>
+    <button class="jumpbtn" id="jumpBtn" type="button" aria-label="⬆">⬆</button>
+    <div class="overlay hidden" id="runOverlay">
+      <h2 id="runTitle"></h2>
       <div id="runText"></div>
       <div class="brk hidden" id="runBrk"></div>
-      <button class="primary" id="runStart" disabled>▶ شروع</button>
+      <button class="primary" id="runStart" disabled>▶</button>
     </div>
   </div>
   <div class="panel">
-    <div class="row"><span>📏 مسافت</span><b id="runBestDist">۰ متر</b></div>
-    <div class="row" style="margin-top:7px"><span>⭐ امتیاز</span><b id="runDay">۰</b></div>
-    <div class="row" style="margin-top:7px"><span>🌴 خرما</span><b id="runTotal">۰</b></div>
+    <div class="row"><span>📏</span><b id="runBestDist">۰</b></div>
+    <div class="row" style="margin-top:7px"><span>⭐</span><b id="runDay">۰</b></div>
+    <div class="row" style="margin-top:7px"><span>🌴</span><b id="runTotal">۰</b></div>
   </div>
 </section>
 
@@ -443,6 +443,7 @@ async function login(){
     const bonusMsg=bn?"🎁 "+fa(bn)+" سکه هدیهٔ روزانه گرفتی! ":"";
     if(state.locked){openTab("missions");toast(bonusMsg+"🔒 برای باز شدن بازی، مأموریت را انجام بده");}
     else if(!ls)toast(bonusMsg||"به نخلستان ماهان خوش آمدی");
+    if($("view-runner").classList.contains("active"))startRun();
   }catch(e){
     serverReady=false;connecting=false;lastError=e.message;ui();toast(e.message);
   }
@@ -801,7 +802,7 @@ function openTab(name){
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
   target.classList.add("active");
   if(name==="farm")requestAnimationFrame(resizeCanvas);
-  if(name==="runner")requestAnimationFrame(resizeRun);
+  if(name==="runner"){requestAnimationFrame(()=>{resizeRun();startRun();});}
   if(name==="ranking")loadLeaderboard();
   if(name==="missions")refreshRef();
   if(name==="admin"&&isAdmin)loadAdminPlayers();
@@ -1044,10 +1045,12 @@ function layout(){LS=RH/360;LGY=RH*.72;LPX=RW*(RW>RH*1.4?.14:.17);}
 function tehranDay(){return new Date(Date.now()+12600000).toISOString().slice(0,10);}
 function runsToday(){return runnerStats.day===tehranDay()?(Number(runnerStats.day_runs)||0):0;}
 function runLevel(){const p=(runnerStats.total_dates||0)+20*(runnerStats.total_majool||0);return 1+Math.floor(Math.sqrt(p/60));}
+/* خلاصهٔ بدون متن: فقط آیکون و عدد */
+function runLine(dist,score,dates){return "📏 "+fa(dist)+"\u2003⭐ "+fa(score)+"\u2003🌴 "+fa(dates);}
 function renderRunnerInfo(){
   R.hi=Number(runnerStats.best_distance)||0;
   $("runDay").textContent=fa(runnerStats.day===tehranDay()?(runnerStats.day_score||0):0);
-  $("runBestDist").textContent=fa(runnerStats.best_distance||0)+" متر";
+  $("runBestDist").textContent=fa(runnerStats.best_distance||0);
   $("runTotal").textContent=fa((Number(runnerStats.total_dates)||0)+(Number(runnerStats.total_majool)||0));
   if(!R.running&&!R.busySend)$("runStart").disabled=!serverReady||!!state.locked;
 }
@@ -1078,24 +1081,29 @@ function drawParticles(c,dt){
 /* ---------- ورودی ---------- */
 function runJump(){if(!R.running||R.cd>0||!R.sim)return;R.want=true;}
 
+let starting=false;
 async function startRun(){
-  if(R.running||R.busySend||!serverReady)return;
+  if(R.running||R.busySend||starting||!serverReady)return;
   if(state.locked){toast("🔒 اول مأموریت باز شدن بازی را انجام بده");openTab("missions");return;}
-  $("runStart").disabled=true;SFX.resume();SFX.click();
+  starting=true;
+  $("runStart").disabled=true;SFX.resume();
   let res;
   try{res=await api("/api/run/start");}
   catch(e){
-    toast(e.message);$("runStart").disabled=false;
+    starting=false;
+    toast(e.message);
+    $("runText").textContent="";$("runBrk").classList.add("hidden");
+    $("runOverlay").classList.remove("hidden");$("runStart").disabled=false;
     if(e.code==="locked"){state.locked=true;ui();openTab("missions");}
     return;
   }
   const seed=Number(res.seed);
-  if(!res.token||!Number.isFinite(seed)){toast("پاسخ شروع بازی نامعتبر است.");$("runStart").disabled=false;return;}
+  if(!res.token||!Number.isFinite(seed)){starting=false;toast("پاسخ شروع بازی نامعتبر است.");$("runStart").disabled=false;$("runOverlay").classList.remove("hidden");return;}
   R.token=res.token;
   R.maxTicks=Math.min(Number(res.max_ticks)||RUN_MAX_TICKS,RUN_MAX_TICKS)-40;
-  R.sim=newRun(seed>>>0);R.jumps=[];R.lastJ=-RUN_MIN_JUMP_GAP;R.want=false;R.acc=0;R.cd=1.3;
+  R.sim=newRun(seed>>>0);R.jumps=[];R.lastJ=-RUN_MIN_JUMP_GAP;R.want=false;R.acc=0;R.cd=0;
   R.pd=0;R.pm=0;R.msI=0;R.stars=0;R.scroll=0;R.flash=0;R.shake=0;R.envIdx=0;
-  PT.length=0;R.running=true;
+  PT.length=0;R.running=true;starting=false;
   $("runOverlay").classList.add("hidden");$("runBrk").classList.add("hidden");
 }
 
@@ -1358,7 +1366,7 @@ function runDraw(dt,idle){
   }
   drawParticles(c,dt);
   c.restore();
-  /* ---------- HUD: فقط مسافت، امتیاز و خرما ---------- */
+  /* ---------- HUD: فقط آیکون و عدد (بدون متن) ---------- */
   const fnt="Vazirmatn,Tahoma,sans-serif";
   c.shadowColor="#000a";c.shadowBlur=5;c.textBaseline="alphabetic";
   const meters=Math.floor(d);
@@ -1367,12 +1375,13 @@ function runDraw(dt,idle){
   const recordBonus=R.hi>0&&meters>=R.hi+50?150:0;
   const liveScore=sim.dates+sim.majool*20+Math.floor(meters/500)*50+milestonePoints+recordBonus;
   const totalDates=sim.dates+sim.majool;
-  c.font="900 13px "+fnt;c.fillStyle="#fff";c.textAlign="left";
-  c.fillText("مسافت: "+fa(meters)+" متر",10,25);
+  c.font="900 14px "+fnt;c.fillStyle="#fff";c.textAlign="left";
+  c.fillText("📏 "+fa(meters),10,25);
   c.textAlign="center";c.fillStyle="#ffe29a";
-  c.fillText("امتیاز: "+fa(liveScore),RW/2,25);
+  c.fillText("⭐ "+fa(liveScore),RW/2,25);
   c.textAlign="right";c.fillStyle="#fff";
-  c.fillText("خرما: "+fa(totalDates),RW-10,25);
+  c.fillText("🌴 "+fa(totalDates),RW-10,25);
+  c.shadowBlur=0;
   if(R.flash>0){c.fillStyle=R.flash>1?"#ff3b3b55":"#fff3";if(R.flash>1||Math.random()<.5)c.fillRect(0,0,RW,RH);R.flash=Math.max(0,R.flash-dt*4);}
 }
 
@@ -1385,8 +1394,8 @@ async function endRun(dead){
   R.want=false;
   if(R.cd>0||ticks<RUN_MIN_TICKS){
     $("runOverlay").classList.remove("hidden");$("runTitle").textContent="";
-    $("runText").innerHTML="مسافت: "+fa(Math.floor(s.dist))+" متر · امتیاز: ۰ · خرما: "+fa(s.dates+s.majool);$("runBrk").classList.add("hidden");
-    $("runStart").textContent="▶ دوباره";R.cd=0;ui();return;
+    $("runText").textContent=runLine(Math.floor(s.dist),0,s.dates+s.majool);$("runBrk").classList.add("hidden");
+    $("runStart").textContent="▶";R.cd=0;ui();return;
   }
   R.busySend=true;
   const dist=Math.floor(s.dist);
@@ -1396,7 +1405,7 @@ async function endRun(dead){
   const previewScore=s.dates+s.majool*20+Math.floor(dist/500)*50+previewMilestone+previewRecord;
   $("runOverlay").classList.remove("hidden");
   $("runTitle").textContent="";
-  $("runText").innerHTML="مسافت: "+fa(dist)+" متر · امتیاز: "+fa(previewScore)+" · خرما: "+fa(s.dates+s.majool);
+  $("runText").textContent=runLine(dist,previewScore,s.dates+s.majool);
   $("runBrk").classList.add("hidden");$("runStart").disabled=true;
   let res=null,err=null;
   for(let a=0;a<4;a++){
@@ -1411,18 +1420,18 @@ async function endRun(dead){
       renderRunnerInfo();
       const bd=res.breakdown||{},cr=Number(res.credited)||0,dm=Number(res.distance)||0;
       $("runTitle").textContent="";
-      $("runText").innerHTML="مسافت: "+fa(dm)+" متر · امتیاز: "+fa(cr)+" · خرما: "+fa((bd.dates||0)+(bd.majool||0));
+      $("runText").textContent=runLine(dm,cr,(bd.dates||0)+(bd.majool||0));
       $("runBrk").classList.add("hidden");
       if(res.record||bd.milestones){SFX.mile();}else if(cr>0){SFX.date();}
       if(cr>0)setTimeout(()=>{for(let i=0;i<8;i++)SFX.tone(1000+i*80,.04,"square",.012,0,i*.06);},250);
     }else{
+      $("runText").textContent=runLine(dist,0,s.dates+s.majool);
       if(err&&err.status===409){
-        $("runText").innerHTML="مسافت: "+fa(dist)+" متر · امتیاز: ۰ · خرما: "+fa(s.dates+s.majool);
         try{const r2=await api("/api/state",{},true);if(r2.state)applyServerState(r2.state);}catch{}
-      }else $("runText").innerHTML="مسافت: "+fa(dist)+" متر · امتیاز: ۰ · خرما: "+fa(s.dates+s.majool);
+      }
     }
   }finally{
-    R.busySend=false;$("runStart").textContent="▶ دوباره";ui();renderRunnerInfo();
+    R.busySend=false;$("runStart").textContent="▶";ui();renderRunnerInfo();
   }
 }
 $("runStart").addEventListener("click",startRun);
