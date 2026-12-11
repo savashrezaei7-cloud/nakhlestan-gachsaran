@@ -150,6 +150,9 @@ canvas{width:100%;height:100%;display:block}
 .panel,.info-card{box-shadow:0 4px 14px #0003,inset 0 1px 0 #ffffff0d}
 /* هدیهٔ ورود روزانه */
 .gift{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:#050c08d9;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadein .3s}
+.banned{position:fixed;inset:0;z-index:4000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0b130e;text-align:center;padding:24px;font-size:14px;line-height:2;color:#ffd9d2}
+.banned .bi{font-size:64px}
+.primary.danger{background:#c9473a;color:#fff}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .giftcard{position:relative;overflow:hidden;width:min(320px,86vw);text-align:center;padding:26px 18px 20px;border-radius:24px;border:2px solid var(--gold);background:linear-gradient(160deg,#3b4a22,#16281c);box-shadow:0 0 40px #e8c77d77;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
@@ -288,10 +291,14 @@ canvas{width:100%;height:100%;display:block}
     <div class="info-card"><h3>✉️ ارسال پیام از طرف ربات</h3>
       <textarea class="admin-text" id="adminText" maxlength="4000" placeholder="متن پیام..."></textarea>
       <div class="btn-row"><button class="primary" id="adminSend">ارسال پیام</button></div></div>
+    <div class="info-card"><h3>🚫 وضعیت حساب</h3>
+      <div class="kv"><span>وضعیت</span><span id="adminAccState">—</span></div>
+      <div class="btn-row"><button class="primary" id="adminToggle" type="button">—</button></div></div>
   </div>
 </section>
 </main>
 <div id="toast" class="toast" role="status"></div>
+<div class="banned hidden" id="disabledBox"><div class="bi">🚫</div><div>حساب شما توسط مدیر غیرفعال شده است.</div></div>
 <div class="gift hidden" id="giftModal"><div class="giftcard"><div class="rays"></div><div class="gicon">🎁</div><div class="gt">هدیهٔ ورود روزانه</div><div class="gnum" id="giftNum">+۵۰۰</div><div class="gs">امتیاز</div><div class="gx" id="giftExtra"></div><button class="primary" id="giftOk" type="button" style="padding:10px 34px;font-size:13px">عالیه! 🌴</button></div></div>
 </div>
 
@@ -326,6 +333,20 @@ function setupTelegram(){
   tg=window.Telegram?.WebApp||null;
   if(tg){try{tg.ready();tg.expand();tg.disableVerticalSwipes?.();tg.setHeaderColor?.("#14251b");tg.setBackgroundColor?.("#101b15");}catch(e){}}
   initData=tg?.initData||initData||readInitDataFromUrl();
+}
+
+/* نوع دستگاه: phone | computer (از پلتفرم تلگرام؛ برای نسخهٔ وب با لمس و عرض صفحه) */
+function deviceInfo(){
+  const platform=String(tg?.platform||"unknown").toLowerCase().slice(0,24);
+  let device;
+  if(/^(android|android_x|ios)$/.test(platform))device="phone";
+  else if(/^(tdesktop|macos)$/.test(platform))device="computer";
+  else device=((navigator.maxTouchPoints||0)>0&&Math.min(screen.width,screen.height)<820)?"phone":"computer";
+  return{platform,device};
+}
+function deviceIcon(p){
+  const d=p&&(p.device||(/^(android|android_x|ios)$/.test(String(p.platform||""))?"phone":/^(tdesktop|macos|weba|webk|web)$/.test(String(p.platform||""))?"computer":""));
+  return d==="phone"?"📱":d==="computer"?"💻":"❔";
 }
 
 const FIXED_PRICES={buy_water:15,buy_fertilizer:25,buy_seedling:40};
@@ -382,11 +403,16 @@ async function api(path,data={},safe=false){
   if(!r.ok||!res.success){
     const err=new Error(res?.error||"ارتباط با سرور برقرار نشد.");
     err.code=res?.code||"";err.status=r.status;
+    if(err.code==="disabled")showDisabled();
     throw err;
   }
   return res;
 }
 
+function showDisabled(){
+  try{if(R.running)R.running=false;}catch{}
+  $("disabledBox").classList.remove("hidden");
+}
 function applyServerState(s){
   if(!s||typeof s!=="object")throw new Error("اطلاعات بازی از سرور دریافت نشد.");
   const oldLevel=state.level,wasLocked=state.locked;
@@ -424,7 +450,7 @@ async function login(){
   try{
     let res=null,attempt=0;
     while(true){
-      try{res=await api("/api/login",{},true);break;}
+      try{res=await api("/api/login",deviceInfo(),true);break;}
       catch(e){if(e.network&&attempt<2){attempt++;await new Promise(r=>setTimeout(r,1500));continue;}throw e;}
     }
     connecting=false;
@@ -1683,7 +1709,7 @@ function renderAdminList(){
     const row=document.createElement("div");row.className="admin-row";
     const rk=document.createElement("span");rk.className="leader-rank";rk.textContent=i<3?["🥇","🥈","🥉"][i]:fa(i+1);
     const who=document.createElement("div");who.className="who";
-    const nm=document.createElement("b");nm.textContent=displayName(p);
+    const nm=document.createElement("b");nm.textContent=(p.disabled?"🚫 ":"")+deviceIcon(p)+" "+displayName(p);
     const sub=document.createElement("small");sub.textContent=(p.username?"@"+p.username+" · ":"")+"ID: "+p.telegram_id+" · "+(p.online?"🟢 آنلاین":"⚪ "+fmtDate(p.last_active));
     who.append(nm,sub);
     const sc=document.createElement("span");sc.className="leader-score";sc.textContent=num(p.total_score)+" امتیاز";
@@ -1704,6 +1730,7 @@ async function openAdminPlayer(id){
     const info=$("adminDetailInfo");info.textContent="";
     addKV(info,"شناسه تلگرام",adminSelected);
     addKV(info,"نام‌کاربری",p.username?"@"+p.username:"ندارد");
+    addKV(info,"دستگاه",deviceIcon(p)+" "+({phone:"موبایل",computer:"کامپیوتر"}[p.device]||"نامشخص")+(p.platform?" ("+p.platform+")":""));
     addKV(info,"امتیاز هفتگی",num(p.total_score));
     addKV(info,"امتیاز کلی",num(s.all_time_score));
     addKV(info,"وضعیت",r.online?"🟢 آنلاین":"⚪ آخرین فعالیت: "+fmtDate(r.last_active));
@@ -1714,11 +1741,38 @@ async function openAdminPlayer(id){
     addKV(info,"دونده: خرما / مجول",num(ru.total_dates)+" / "+num(ru.total_majool));
     addKV(info,"دونده: تعداد دور",num(ru.runs));
     addKV(info,"دونده: بیشترین مسافت",num(ru.best_distance)+" متر");
+    adminDisabled=!!(p.disabled||s.disabled||r.disabled);renderAdminToggle();
     $("adminOpenChat").classList.toggle("hidden",!adminUser);
     $("adminText").value="";$("adminListWrap").classList.add("hidden");$("adminDetail").classList.remove("hidden");
     window.scrollTo({top:0});
   }catch(e){toast(e.message);}
 }
+let adminDisabled=false;
+function renderAdminToggle(){
+  $("adminAccState").textContent=adminDisabled?"🚫 غیرفعال":"✅ فعال";
+  const b=$("adminToggle");b.textContent=adminDisabled?"✅ فعال‌سازی بازیکن":"🚫 غیرفعال‌سازی بازیکن";
+  b.classList.toggle("danger",!adminDisabled);
+}
+function askConfirm(msg){
+  return new Promise(res=>{
+    if(tg&&typeof tg.showConfirm==="function"){try{tg.showConfirm(msg,ok=>res(!!ok));return;}catch{}}
+    res(window.confirm(msg));
+  });
+}
+$("adminToggle").addEventListener("click",async()=>{
+  if(!adminSelected)return;
+  const target=!adminDisabled;
+  if(!await askConfirm(target?"این بازیکن غیرفعال شود؟ (امتیاز و اطلاعاتش حفظ می‌شود)":"این بازیکن دوباره فعال شود؟"))return;
+  $("adminToggle").disabled=true;
+  try{
+    const r=await api("/api/admin/disable",{telegram_id:adminSelected,disabled:target});
+    adminDisabled=r&&typeof r.disabled==="boolean"?r.disabled:target;
+    renderAdminToggle();
+    const row=adminPlayers.find(x=>String(x.telegram_id)===adminSelected);if(row)row.disabled=adminDisabled;
+    toast(adminDisabled?"بازیکن غیرفعال شد":"بازیکن فعال شد");
+  }catch(e){toast(e.message);}
+  finally{$("adminToggle").disabled=false;}
+});
 $("adminSearch").addEventListener("input",renderAdminList);
 $("adminRefresh").addEventListener("click",loadAdminPlayers);
 $("adminSecBtn").addEventListener("click",async()=>{
