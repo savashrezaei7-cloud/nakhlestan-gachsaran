@@ -342,7 +342,22 @@ function deviceInfo(){
   if(/^(android|android_x|ios)$/.test(platform))device="phone";
   else if(/^(tdesktop|macos)$/.test(platform))device="computer";
   else device=((navigator.maxTouchPoints||0)>0&&Math.min(screen.width,screen.height)<820)?"phone":"computer";
-  return{platform,device};
+  return{platform,device,cid:clientId()};
+}
+/* شناسهٔ تصادفی این دستگاه؛ برای تشخیص هم‌زمانی چند دستگاه یک بازیکن */
+function clientId(){
+  try{
+    let c=localStorage.getItem("nakh_cid");
+    if(!c||!/^[a-z0-9]{6,32}$/.test(c)){c=Math.random().toString(36).slice(2,10).padEnd(8,"x")+Date.now().toString(36);localStorage.setItem("nakh_cid",c);}
+    return c;
+  }catch{return "";}
+}
+/* آیکون دستگاه‌هایی که الان آنلاین‌اند (همه)؛ اگر هیچ‌کدام آنلاین نبود، آخرین دستگاه */
+function deviceIcons(p){
+  const ds=Array.isArray(p&&p.devices)?p.devices:[];
+  const on=ds.filter(d=>d.online),use=on.length?on:ds.slice(0,1);
+  if(!use.length)return deviceIcon(p);
+  return use.map(d=>d.device==="phone"?"📱":"💻").join("");
 }
 function deviceIcon(p){
   const d=p&&(p.device||(/^(android|android_x|ios)$/.test(String(p.platform||""))?"phone":/^(tdesktop|macos|weba|webk|web)$/.test(String(p.platform||""))?"computer":""));
@@ -1710,7 +1725,7 @@ function renderAdminList(){
     const row=document.createElement("div");row.className="admin-row";
     const rk=document.createElement("span");rk.className="leader-rank";rk.textContent=i<3?["🥇","🥈","🥉"][i]:fa(i+1);
     const who=document.createElement("div");who.className="who";
-    const nm=document.createElement("b");nm.textContent=(p.disabled?"🚫 ":"")+deviceIcon(p)+" "+displayName(p);
+    const nm=document.createElement("b");nm.textContent=(p.disabled?"🚫 ":"")+deviceIcons(p)+" "+displayName(p);
     const sub=document.createElement("small");sub.textContent=(p.username?"@"+p.username+" · ":"")+"ID: "+p.telegram_id+" · "+(p.online?"🟢 آنلاین":"⚪ "+fmtDate(p.last_active));
     who.append(nm,sub);
     const sc=document.createElement("span");sc.className="leader-score";sc.textContent=num(p.total_score)+" امتیاز";
@@ -1731,7 +1746,10 @@ async function openAdminPlayer(id){
     const info=$("adminDetailInfo");info.textContent="";
     addKV(info,"شناسه تلگرام",adminSelected);
     addKV(info,"نام‌کاربری",p.username?"@"+p.username:"ندارد");
-    addKV(info,"دستگاه",deviceIcon(p)+" "+({phone:"موبایل",computer:"کامپیوتر"}[p.device]||"نامشخص")+(p.platform?" ("+p.platform+")":""));
+    const devs=Array.isArray(r.devices)?r.devices:[];
+    if(devs.length){
+      devs.forEach(d=>addKV(info,(d.online?"🟢 ":"⚪ ")+(d.device==="phone"?"📱 موبایل":"💻 کامپیوتر"),(d.platform||"")+(d.online?"":" · "+fmtDate(new Date(d.last_ms).toISOString()))));
+    }else addKV(info,"دستگاه",deviceIcon(p)+" "+({phone:"موبایل",computer:"کامپیوتر"}[p.device]||"نامشخص")+(p.platform?" ("+p.platform+")":""));
     addKV(info,"امتیاز هفتگی",num(p.total_score));
     addKV(info,"امتیاز کلی",num(s.all_time_score));
     addKV(info,"وضعیت",r.online?"🟢 آنلاین":"⚪ آخرین فعالیت: "+fmtDate(r.last_active));
