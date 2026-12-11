@@ -956,7 +956,8 @@ document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()
    فقط «تعداد تیک‌ها» و «شمارهٔ تیک پرش‌ها» به سرور می‌رود؛ سرور بازپخش می‌کند.
    ⚠️ بلوک SIM_* باید با worker.js یکسان بماند.
    ===================================================================== */
-const SIM_DT=1/60,SIM_LOOK=120,SIM_J=86.4,SIM_MAXV=80,SIM_BOOST=6;
+const SIM_DT=1/60,SIM_LOOK=120,SIM_J=86.4,SIM_MAXV=115,SIM_BOOST=6,SIM_HARD_AT=2000;
+const SIM_HARD_POOL=["stump","bucket","rock","wide","scare","pit","cactus","triple","cactus","scare","pit","triple"];
 const DIM={rock:{w:32,h:22},cactus:{w:28,h:58},triple:{w:70,h:34},stump:{w:26,h:30},bucket:{w:26,h:34},scare:{w:28,h:54},wide:{w:46,h:32},pit:{w:52,h:0},bird:{w:34,h:18}};
 function mulberry32(a){
   return function(){
@@ -966,7 +967,7 @@ function mulberry32(a){
     return((t^(t>>>14))>>>0)/4294967296;
   };
 }
-function simSpeedAt(d){const x=d/250;return Math.min(SIM_MAXV,18+4*x+0.1*x*x);}
+function simSpeedAt(d){const x=d/250,v=Math.min(80,18+4*x+0.1*x*x);return d<=SIM_HARD_AT?v:Math.min(SIM_MAXV,v+0.012*(d-SIM_HARD_AT));}
 function simJumpT(v){return v<=27?0.72:Math.max(0.4,0.72*Math.sqrt(Math.sqrt(27/v)));}
 function simScale(b){return Math.max(0.45,Math.min(1,Math.sqrt(27/Math.max(27,b))));}
 function simJumpH(s){if(s.jumpT<0)return 0;const u=s.jumpT/s.jt;return 4*u*(1-u)*SIM_J;}
@@ -976,12 +977,12 @@ function newRun(seed){
 function simSpawn(s){
   const r=s.rng;
   while(s.nextM<s.dist+SIM_LOOK){
-    const d=s.nextM,lvl=Math.floor(d/100),sp=simSpeedAt(d);
+    const d=s.nextM,lvl=Math.floor(d/100),sp=simSpeedAt(d),hard=d>=SIM_HARD_AT,h=hard?Math.min(1,(d-SIM_HARD_AT)/3000):0;
     let k,span=0;
     const lows=["stump","bucket","rock"];
-    const cluster=d>=200&&r()<Math.min(0.92,0.45+(d-200)/1500);
+    const cluster=hard?r()<0.30+0.20*h:(d>=200&&r()<Math.min(0.92,0.45+(d-200)/1500));
     if(cluster)k=lows[Math.floor(r()*3)];
-    else if(lvl>=1&&s.last!=="bird"&&r()<Math.min(0.65,0.22+lvl*0.035))k="bird";
+    else if(lvl>=1&&s.last!=="bird"&&r()<(hard?0.30+0.25*h:Math.min(0.65,0.22+lvl*0.035)))k="bird";
     else{
       const pool=["stump","bucket"];
       if(lvl>=1)pool.push("rock","wide");
@@ -990,8 +991,14 @@ function simSpawn(s){
       if(lvl>=4)pool.push("triple");
       if(lvl>=6)pool.push("pit","triple","cactus");
       if(d>=250)pool.push("scare","pit","cactus","triple","wide");
-      k=pool[Math.floor(r()*pool.length)];
-      if(k===s.last&&r()<0.5)k=pool[Math.floor(r()*pool.length)];
+      if(hard){
+        const hp=SIM_HARD_POOL;
+        k=hp[Math.floor(r()*hp.length)];
+        for(let t=0;t<3&&k===s.last;t++)k=hp[Math.floor(r()*hp.length)];
+      }else{
+        k=pool[Math.floor(r()*pool.length)];
+        if(k===s.last&&r()<0.5)k=pool[Math.floor(r()*pool.length)];
+      }
     }
     if(s.prevM!==null){
       const g=d-s.prevM,usable=g-7;
@@ -1006,17 +1013,22 @@ function simSpawn(s){
     }
     s.objs.push({m:d,k});
     if(cluster){
-      const n=r()<0.55?3:2,gap2=n===3?1.8:2.3;
+      let n,gap2;
+      if(hard){const q=r();n=q<0.30?4:(q<0.65?3:2);gap2=n===4?1.7:(n===3?1.8:2.3);}
+      else{n=r()<0.55?3:2;gap2=n===3?1.8:2.3;}
       for(let j=1;j<n;j++)s.objs.push({m:d+j*gap2,k:lows[Math.floor(r()*3)]});
       span=(n-1)*gap2;
     }
     s.prevM=d+span;s.last=k;
-    if(d>=250&&k!=="bird"&&k!=="pit"&&r()<Math.min(0.6,0.18+d/3500)){
+    if(d>=250&&k!=="bird"&&k!=="pit"&&r()<(hard?Math.min(0.75,0.40+0.35*h):Math.min(0.6,0.18+d/3500))){
       const vv=simSpeedAt(d),bm=d+span+0.85*vv*simJumpT(vv)+3.5;
       s.objs.push({m:bm,k:"bird"});s.prevM=bm;s.last="bird";
     }
     const spd=Math.max(sp,s.base),prog=Math.min(1,d/4000);
-    s.nextM=s.prevM+(simJumpT(spd)+0.34+(0.22-0.1*prog)+r()*(0.2-0.08*prog))*spd;
+    if(hard){
+      const slack=r()<0.50+0.30*h?0.22+r()*0.10:0.34+r()*0.16*(1-0.5*h);
+      s.nextM=s.prevM+(simJumpT(spd)+slack)*spd;
+    }else s.nextM=s.prevM+(simJumpT(spd)+0.34+(0.22-0.1*prog)+r()*(0.2-0.08*prog))*spd;
   }
 }
 function simStep(s,input){
@@ -1057,7 +1069,7 @@ function simStep(s,input){
   return dead;
 }
 /* ---------- ثابت‌های ثبت دور (مطابق Worker) ---------- */
-const RUN_MAX_TICKS=27000,RUN_MIN_TICKS=60,RUN_MAX_JUMPS=4000,RUN_MIN_JUMP_GAP=3;
+const RUN_MAX_TICKS=432000,RUN_MIN_TICKS=60,RUN_MAX_JUMPS=60000,RUN_MIN_JUMP_GAP=3;
 const MS_LIST=[[1000,100],[2000,250],[3000,500],[4000,800],[5000,1200],[7500,2000],[10000,3500]];
 const ENVS=[
   {n:"صبح نخلستان",sky:["#6fc3ea","#fbe9b7"],hill:"#7fb36a",hill2:"#5f9a58",gr:"#d9b46a",gr2:"#b98f4d",tree:"#2f8f46",sun:"#fff2a8",body:"sun"},
@@ -1121,7 +1133,7 @@ function drawParticles(c,dt){
 }
 
 /* ---------- ورودی ---------- */
-function runJump(){if(!R.running||R.cd>0||!R.sim)return;R.want=true;}
+function runJump(){if(!R.running||R.cd>0||!R.sim)return;R.want=true;R.wantTick=Math.floor((performance.now()-R.t0)*60/1000);}
 
 let starting=false;
 async function startRun(){
@@ -1143,7 +1155,7 @@ async function startRun(){
   if(!res.token||!Number.isFinite(seed)){starting=false;toast("پاسخ شروع بازی نامعتبر است.");$("runStart").disabled=false;$("runOverlay").classList.remove("hidden");return;}
   R.token=res.token;
   R.maxTicks=Math.min(Number(res.max_ticks)||RUN_MAX_TICKS,RUN_MAX_TICKS)-40;
-  R.sim=newRun(seed>>>0);R.jumps=[];R.lastJ=-RUN_MIN_JUMP_GAP;R.want=false;R.acc=0;R.cd=0;
+  R.sim=newRun(seed>>>0);R.jumps=[];R.lastJ=-RUN_MIN_JUMP_GAP;R.want=false;R.acc=0;R.cd=0;R.t0=performance.now();R.wantTick=0;
   R.pd=0;R.pm=0;R.msI=0;R.stars=0;R.scroll=0;R.flash=0;R.shake=0;R.envIdx=0;
   PT.length=0;R.running=true;starting=false;
   $("runOverlay").classList.add("hidden");$("runBrk").classList.add("hidden");
@@ -1153,13 +1165,13 @@ function runFrame(dt){
   layout();
   const sim=R.sim;
   if(R.cd>0){R.cd-=dt;runDraw(dt,true);return;}
-  R.acc=Math.min(R.acc+dt,.25);
   const d0=sim.dist,ppm0=16*simScale(sim.base)*LS;
-  let n=0,dead=false;
-  while(R.acc>=SIM_DT&&n<8&&!dead){
-    R.acc-=SIM_DT;n++;
+  /* شبیه‌سازی دقیقاً هم‌گام با ساعت واقعی: روی دستگاه کند هم تیک‌ها جا نمی‌مانند */
+  const target=Math.floor((performance.now()-R.t0)*60/1000);
+  let dead=false;
+  while(sim.tick<target&&!dead){
     let inp=false;
-    if(R.want&&sim.tick-R.lastJ>=RUN_MIN_JUMP_GAP&&R.jumps.length<RUN_MAX_JUMPS-100){
+    if(R.want&&sim.tick>=R.wantTick&&sim.tick-R.lastJ>=RUN_MIN_JUMP_GAP&&R.jumps.length<RUN_MAX_JUMPS-100){
       inp=true;R.want=false;R.jumps.push(sim.tick);R.lastJ=sim.tick;SFX.jump();
     }
     dead=simStep(sim,inp);
@@ -1313,7 +1325,7 @@ function runDraw(dt,idle){
   const scroll=R.scroll;
   /* لرزش کنترل‌شده */
   R.shake=Math.max(0,R.shake-dt*2.2);
-  const amp=(Math.max(0,(v-45)/35)*1.2+R.shake*5)*(R.running&&R.cd<=0?1:0);
+  const amp=(Math.min(1,Math.max(0,(v-45)/35))*1.2+R.shake*5)*(R.running&&R.cd<=0?1:0);
   c.save();
   if(amp>.05)c.translate((Math.random()-.5)*amp,(Math.random()-.5)*amp);
   const g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,env.s0);g.addColorStop(1,env.s1);
