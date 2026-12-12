@@ -242,11 +242,10 @@ canvas{width:100%;height:100%;display:block}
   <div class="section-title" id="missTitle">🎯 مأموریت روزانه</div>
   <div class="section-subtitle" id="missSub">...</div>
   <div class="info-card" id="missCard">
-    <h3>📤 ارسال لینک اختصاصی برای ۱۰ نفر</h3>
-    <p>فقط لینک اختصاصی‌ات را در تلگرام برای ۱۰ نفر متفاوت بفرست و ۱۵۰۰ امتیاز بگیر. 🎁</p>
-    <p style="margin-top:3px">اگر یک نفر چند لینک تو را باز کند، فقط یکی حساب می‌شود.</p>
+    <h3>📤 ارسال لینک اختصاصی برای ۵ نفر</h3>
+    <p>لینک اختصاصی‌ات را در تلگرام برای ۵ نفر بفرست و ۱۰۰۰ امتیاز بگیر. 🎁</p>
     <div class="bar"><i id="refBar"></i></div>
-    <div class="row" style="margin-top:8px"><span id="refCount">۰ از ۱۰ ارسال</span><span class="muted" id="refState"></span></div>
+    <div class="row" style="margin-top:8px"><span id="refCount">۰ از ۵ ارسال</span><span class="muted" id="refState"></span></div>
     <div class="linkbox" id="refLink">...</div>
     <div class="share-grid">
       <button class="primary tgb" id="shTg" type="button">✈️ ارسال در تلگرام</button>
@@ -369,7 +368,7 @@ const defaults={coins:500,score:0,all_time_score:0,level:1,trees:0,xp:0,xp_need:
 let state={...defaults,locked:false},serverReady=false,connecting=false,isAdmin=false,booting=true,lastError="",busy=false,taskLabel="",actionPreview=null,toastTimer=null;
 let gameTime=0,lastFrame=0,W=0,H=0,DPR=1,frameDt=0,prevBg=null,bgFade=0;
 let runnerStats={total_dates:0,total_majool:0,best_score:0,best_distance:0,runs:0,day_score:0,day_runs:0,day:""};
-let refInfo={need:10,count:0,unlocked:true,link:"",reward:1500};
+let refInfo={need:5,count:0,unlocked:true,link:"",reward:1000};
 
 const canvas=$("gameCanvas");let ctx=canvas.getContext("2d");
 const bgCanvas=document.createElement("canvas"),bgCtx=bgCanvas.getContext("2d");
@@ -1508,13 +1507,13 @@ function openExternal(url){
 }
 let currentLink="";
 function renderRef(){
-  const need=refInfo.need||10,c=Math.min(refInfo.count||0,need),locked=!!state.locked;
+  const need=refInfo.need||5,c=Math.min(refInfo.count||0,need),locked=!!state.locked;
   $("refBar").style.width=(c/need*100)+"%";
   $("refCount").textContent=fa(c)+" از "+fa(need)+" ارسال امروز";
-  $("refState").textContent=c>=need?((refInfo.min_opens>0&&(refInfo.opened||0)<refInfo.min_opens)?"⏳ باز شدن لینک: "+fa(refInfo.opened||0)+" از "+fa(refInfo.min_opens):"✓ تکمیل شد"):locked?"🔒 قفل":"";
+  $("refState").textContent=c>=need?"✓ تکمیل شد":locked?"🔒 قفل":"";
   $("refLink").textContent=refInfo.link?(currentLink||"با زدن «ارسال» یا «کپی»، برای هر نفر یک لینک تازه ساخته می‌شود."):"لینک دعوت هنوز تنظیم نشده است (BOT_USERNAME)";
   $("missTitle").textContent=locked?"🔓 مأموریت باز شدن بازی":"🎯 مأموریت روزانه";
-  $("missSub").textContent=locked?"":"لینک اختصاصی را برای "+fa(need)+" نفر متفاوت بفرست و "+fa(refInfo.reward||1500)+" امتیاز بگیر.";
+  $("missSub").textContent=locked?"":"لینک اختصاصی را برای "+fa(need)+" نفر بفرست و "+fa(refInfo.reward||1000)+" امتیاز بگیر.";
   $("missCard").classList.toggle("lockbox",locked);
   $("shTg").disabled=!refInfo.link||sharing||c>=need;
   $("refCopy").disabled=!refInfo.link||sharing||c>=need;
@@ -1551,12 +1550,11 @@ async function confirmShare(token){
     refInfo=r.ref;refAt=Date.now();
     if(r.state)applyServerState(r.state);
     toast(refInfo.count>=refInfo.need
-      ? (!r.reward&&refInfo.min_opens>0?"✅ ارسال‌ها ثبت شد؛ جایزه بعد از باز شدن لینک‌ها توسط "+fa(refInfo.min_opens)+" نفر داده می‌شود":"✅ مأموریت کامل شد"+(r.reward?"؛ "+fa(r.reward)+" امتیاز جایزه گرفتی 🎁":""))
+      ? "✅ مأموریت کامل شد"+(r.reward?"؛ "+fa(r.reward)+" امتیاز جایزه گرفتی 🎁":"")
       : "✅ ارسال "+fa(refInfo.count)+" از "+fa(refInfo.need)+" ثبت شد؛ برای نفر بعد لینک تازه می‌سازیم");
     if(r.reward)SFX.gift();
   }catch(e){
     if(e.code!=="wait")setPending("");
-    if(e.code==="dup"){currentLink="";refreshRef(false,true);}
     toast(e.message);
     if(e.code==="done")refreshRef(false,true);
     renderRef();
@@ -1581,7 +1579,7 @@ function nativeShare(msgId){
 }
 async function shareToTelegram(){
   if(sharing||!refInfo.link)return;
-  if((refInfo.count||0)>=(refInfo.need||10)){toast("مأموریت امروز کامل شده است");return;}
+  if((refInfo.count||0)>=(refInfo.need||5)){toast("مأموریت امروز کامل شده است");return;}
   sharing=true;setPending("");renderRef();
   try{
     const b=await api("/api/mission/share/begin",{method:"tg_native"});
@@ -1614,7 +1612,7 @@ async function claimBonus(){
 $("bonusBtn").addEventListener("click",claimBonus);
 $("refCopy").addEventListener("click",async()=>{
   if(sharing||!refInfo.link)return;
-  if((refInfo.count||0)>=(refInfo.need||10)){toast("مأموریت امروز کامل شده است");return;}
+  if((refInfo.count||0)>=(refInfo.need||5)){toast("مأموریت امروز کامل شده است");return;}
   sharing=true;renderRef();
   try{
     const b=await api("/api/mission/share/begin",{method:"tg_native"});
